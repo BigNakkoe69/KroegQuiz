@@ -1,0 +1,2323 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kroegquiz">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<title>Kroegquiz</title>
+<style>
+:root{
+  --cream:#fff6e8; --paper:#fffdf8; --ink:#2b2240; --muted:#7a6f8c; --line:#2b2240;
+  --tomato:#ff5a4e; --sun:#ffc83d; --mint:#2ec4b6; --grape:#6a40d1; --sky:#4d9dff; --pink:#ff7ab6;
+  --good:#1fb37a; --bad:#ff4f5e;
+  --r:18px;
+  --head:'Fredoka', ui-rounded, system-ui, sans-serif;
+  --body:'Nunito', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--body);font-size:16px;color:var(--ink);background:var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(255,200,61,.35) 0 60px, transparent 61px),
+    radial-gradient(circle at 92% 8%, rgba(46,196,182,.25) 0 80px, transparent 81px),
+    radial-gradient(circle at 96% 85%, rgba(255,122,182,.22) 0 110px, transparent 111px),
+    radial-gradient(circle at 4% 90%, rgba(106,64,209,.14) 0 90px, transparent 91px);
+  background-attachment:fixed;
+}
+#app{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+body.wide #app{max-width:1280px}
+body.play #app{max-width:none;padding:0}
+h1,h2,h3{font-family:var(--head);margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:18px;margin-bottom:8px}
+p{line-height:1.5;margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:14px} .tiny{font-size:12px}
+a{color:var(--grape);font-weight:700}
+.ok{color:var(--good)} .err{color:var(--bad)}
+
+/* logo: bierviltje */
+.logo{display:flex;align-items:center;gap:14px;margin:8px 0 6px}
+.coaster{width:64px;height:64px;border-radius:50%;background:var(--tomato);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);
+  display:grid;place-items:center;font-size:30px;transform:rotate(-8deg);flex:none}
+.coaster.sm{width:40px;height:40px;font-size:18px;box-shadow:0 3px 0 var(--ink)}
+.wordmark{font-family:var(--head);font-weight:700;font-size:40px;line-height:.9}
+.wordmark span{color:var(--tomato)}
+.tag{font-family:var(--head);font-size:16px;color:var(--muted)}
+
+/* kaarten & knoppen in sticker-stijl */
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:16px;margin:14px 0;box-shadow:0 5px 0 var(--ink)}
+.card.flat{box-shadow:none;border-width:2px}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:10px}
+.btn{appearance:none;font:700 16px var(--body);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;
+  padding:12px 18px;min-height:50px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 0 var(--ink);transition:transform .06s, box-shadow .06s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.block{width:100%}
+.btn.red{background:var(--tomato);color:#fff}
+.btn.sun{background:var(--sun)}
+.btn.mint{background:var(--mint);color:#fff}
+.btn.grape{background:var(--grape);color:#fff}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.btn.xs{min-height:30px;padding:3px 9px;font-size:13px;border-radius:9px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.big{font-family:var(--head);font-size:22px;min-height:66px}
+input[type=text],input[type=number],input[type=url],textarea,select{width:100%;font:600 16px var(--body);color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:12px;padding:10px 12px;outline:none}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--grape);box-shadow:0 0 0 3px rgba(106,64,209,.2)}
+label.lbl{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;background:#fff;border:2px solid var(--ink);font-weight:800;font-size:13px;white-space:nowrap}
+.pill.sun{background:var(--sun)} .pill.mint{background:var(--mint);color:#fff} .pill.red{background:var(--tomato);color:#fff} .pill.grape{background:var(--grape);color:#fff} .pill.pink{background:var(--pink)}
+.dot{width:10px;height:10px;border-radius:50%;background:#ccc;border:2px solid var(--ink);flex:none}
+.dot.on{background:var(--good)}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.topbar h2{margin:0;flex:1}
+.switch{position:relative;width:54px;height:32px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#e9e2f3;border:3px solid var(--ink);border-radius:99px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:.2s}
+.switch input:checked+span{background:var(--mint)}
+.switch input:checked+span:before{transform:translateX(22px)}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.seg button{appearance:none;border:0;background:#fff;font:800 14px var(--body);padding:7px 12px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--sun)}
+.spin{display:inline-block;width:14px;height:14px;border:3px solid var(--grape);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* modal + toast */
+#modal{position:fixed;inset:0;z-index:50;display:none;background:rgba(43,34,64,.55);align-items:center;justify-content:center;padding:16px}
+#modal.open{display:flex}
+#modal .sheet{width:100%;max-width:620px;max-height:88vh;overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:20px;box-shadow:0 8px 0 var(--ink);animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-160%);z-index:60;background:var(--ink);color:#fff;
+  padding:12px 18px;border-radius:14px;font-weight:800;max-width:92vw;transition:transform .25s;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#toast.show{transform:translate(-50%,0)}
+#toast.err{background:var(--bad)}
+.confetti{position:fixed;top:-20px;width:11px;height:15px;z-index:70;pointer-events:none;animation:fall linear forwards;border:2px solid var(--ink)}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(180deg,rgba(255,246,232,0),var(--cream) 35%);z-index:5}
+.bottom .inner{max-width:620px;margin:0 auto;display:flex;gap:10px}
+
+/* bibliotheek & import */
+.qitem{display:flex;gap:12px;align-items:center}
+.qitem img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid var(--ink);flex:none;background:#eee}
+.drop{border:3px dashed var(--ink);border-radius:var(--r);padding:26px 16px;text-align:center;background:rgba(255,255,255,.6);cursor:pointer}
+.drop.hover{background:#fff3c4}
+.bar{height:16px;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--sun) 0 12px,#ffb300 12px 24px);transition:width .2s}
+
+/* editor */
+.ed-round{border:3px solid var(--ink);border-radius:var(--r);background:var(--paper);margin:18px 0;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.ed-rhead{background:var(--sun);border-bottom:3px solid var(--ink);padding:12px 14px}
+.ed-rhead input.rname{font-family:var(--head);font-size:22px;font-weight:700;background:transparent;border:0;padding:2px 0;box-shadow:none}
+.ed-item{border-top:2px dashed rgba(43,34,64,.3);padding:12px 14px}
+.ed-item:first-of-type{border-top:0}
+.ed-item.flag{background:#fff3f1}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px}
+.th{position:relative;flex:none;width:150px;cursor:pointer}
+.th img{width:150px;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);border-radius:9px;display:block;background:#ddd}
+.th .b{position:absolute;left:5px;top:5px;display:flex;gap:4px;flex-wrap:wrap}
+.th .n{position:absolute;right:5px;top:5px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 5px}
+.th .m{position:absolute;left:5px;bottom:5px;font-size:12px}
+.th.drop-hover img{outline:4px solid var(--grape)}
+.badge{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;border:2px solid var(--ink);background:#fff}
+.badge.q{background:var(--sun)} .badge.a{background:var(--mint);color:#fff} .badge.m{background:var(--pink)}
+.ed-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:900px){.ed-grid{grid-template-columns:220px 1fr}}
+.typepick{display:flex;flex-wrap:wrap;gap:6px}
+.typepick button{appearance:none;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:5px 9px;font:800 13px var(--body);cursor:pointer;color:var(--ink)}
+.typepick button.on{background:var(--grape);color:#fff}
+.warn{background:#ffe1dc;border:2px solid var(--tomato);border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
+
+/* speelscherm laptop */
+.play-wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--ink);color:#fff;overflow:hidden}
+.play-top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--cream);color:var(--ink);border-bottom:3px solid var(--ink);flex:none}
+.play-top .rc{font-family:var(--head);font-size:22px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:2px 12px;letter-spacing:.12em}
+.play-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px;position:relative}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%, calc((100dvh - 150px) * 16 / 9));border-radius:22px;overflow:hidden;border:4px solid var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.35);background:#000}
+.stage>img,.stage>.fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.app{background:
+  radial-gradient(circle at 12% 18%, var(--tomato) 0 7%, transparent 7.3%),
+  radial-gradient(circle at 88% 80%, var(--sun) 0 9%, transparent 9.3%),
+  radial-gradient(circle at 80% 10%, var(--mint) 0 5%, transparent 5.3%),
+  radial-gradient(circle at 6% 88%, var(--pink) 0 6%, transparent 6.3%),
+  linear-gradient(135deg,#3b2a8c,#6a40d1)}
+.stage.app.light{background:
+  radial-gradient(circle at 12% 18%, rgba(255,90,78,.5) 0 7%, transparent 7.3%),
+  radial-gradient(circle at 88% 80%, rgba(255,200,61,.7) 0 9%, transparent 9.3%),
+  radial-gradient(circle at 80% 10%, rgba(46,196,182,.5) 0 5%, transparent 5.3%),
+  linear-gradient(135deg,#fff6e8,#ffe9c7)}
+.stage .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4%;text-align:center}
+.play-bottom{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--cream);color:var(--ink);border-top:3px solid var(--ink);flex-wrap:wrap}
+.answered{display:flex;gap:6px;flex-wrap:wrap}
+.answered .pa{font-weight:800;font-size:13px;padding:3px 9px;border-radius:99px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.answered .pa.yes{background:var(--mint);color:#fff}
+.timer{font-family:var(--head);font-size:26px;background:var(--tomato);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:0 12px;min-width:64px;text-align:center}
+.media-box{position:absolute;inset:6%;z-index:3;display:flex;align-items:center;justify-content:center}
+.media-box video,.media-box iframe{width:100%;height:100%;border:0;border-radius:14px;background:#000}
+.media-box.hide{position:fixed;left:-4000px;top:0;width:480px;height:270px;inset:auto}
+.media-bar{display:flex;gap:6px;align-items:center;background:var(--pink);border:3px solid var(--ink);border-radius:14px;padding:4px 8px}
+.panel-big{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 rgba(0,0,0,.35);padding:26px;width:min(1200px,100%);max-height:100%;overflow:auto}
+.bigtitle{font-family:var(--head);font-size:clamp(36px,5vw,64px);line-height:1.05;margin-bottom:10px}
+.ansgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.ans{border:3px solid var(--ink);border-radius:16px;padding:12px;background:#fff;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.ans.good{background:#d9f7ea}
+.ans.bad{background:#ffe1dc}
+.ans.unk{background:#fff3c4}
+.ans .who{font-family:var(--head);font-size:20px;display:flex;align-items:center;gap:8px}
+.ans .val{font-weight:800;font-size:17px;margin-top:6px;word-break:break-word}
+.fld{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:8px;border:2px solid var(--ink);font-weight:800;cursor:pointer}
+.fld.good{background:var(--good);color:#fff} .fld.bad{background:var(--bad);color:#fff} .fld.unk{background:var(--sun)}
+.drinkers{font-family:var(--head);font-size:clamp(26px,3vw,40px);margin-top:14px}
+.board{width:100%;border-collapse:separate;border-spacing:0 8px}
+.board td{background:#fff;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:10px 14px;font-weight:800;font-size:20px}
+.board td:first-child{border-left:3px solid var(--ink);border-radius:14px 0 0 14px;font-family:var(--head);width:60px;text-align:center}
+.board td:last-child{border-right:3px solid var(--ink);border-radius:0 14px 14px 0}
+.board tr.top1 td{background:var(--sun)}
+.podium{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:14px 0}
+.podium .pl{text-align:center;font-family:var(--head)}
+.podium .blk{border:4px solid var(--ink);border-radius:16px 16px 0 0;width:150px;display:flex;align-items:flex-start;justify-content:center;font-size:40px;padding-top:8px}
+.team-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.team{border:3px solid var(--ink);border-radius:18px;padding:12px;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.team h3{font-size:22px}
+.chip{display:inline-block;margin:4px 4px 0 0;padding:5px 11px;border-radius:99px;border:2px solid var(--ink);background:var(--cream);font-weight:800;cursor:pointer}
+
+/* telefoon */
+.phone-q{font-family:var(--head);font-size:24px;line-height:1.2;margin:6px 0 10px}
+.phone-img{width:100%;border-radius:14px;border:3px solid var(--ink);display:block;margin:8px 0;background:#eee}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;white-space:normal}
+.opt.on{background:var(--grape);color:#fff}
+.tapwrap{position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--ink);touch-action:manipulation}
+.tapwrap img{width:100%;display:block}
+.tapmark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--tomato);border:3px solid #fff;box-shadow:0 0 0 3px var(--ink);pointer-events:none}
+.tapmark.small{width:18px;height:18px;margin:-9px 0 0 -9px;border-width:2px}
+.ordrow{display:flex;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px 10px;margin:7px 0;font-weight:800}
+.ordrow .num{font-family:var(--head);background:var(--sun);border:2px solid var(--ink);border-radius:8px;width:30px;text-align:center}
+.verdict{font-family:var(--head);font-size:34px;text-align:center;margin:12px 0}
+.drink{font-family:var(--head);font-size:30px;text-align:center;background:var(--sun);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 5px 0 var(--ink);margin:12px 0}
+.drink.pulse{animation:wob .6s ease 2}
+@keyframes wob{25%{transform:rotate(-3deg) scale(1.03)}75%{transform:rotate(3deg) scale(1.03)}}
+.center{text-align:center}
+.waiting{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.bigemoji{font-size:64px;line-height:1}
+.roomcode{font-family:var(--head);font-weight:700;font-size:clamp(56px,8vw,96px);letter-spacing:.14em;line-height:1;color:var(--tomato);-webkit-text-stroke:3px var(--ink);text-shadow:0 6px 0 var(--ink)}
+#mediaLayer.media-layer{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);width:min(84vw,calc(72vh*16/9));aspect-ratio:16/9;z-index:30;border:4px solid var(--ink);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 0 rgba(0,0,0,.4)}
+#mediaLayer video,#mediaLayer iframe{width:100%;height:100%;border:0;display:block}
+#mediaLayer.hidden{left:-5000px;top:0;transform:none;width:480px}
+#mediaLayer.spotify{width:420px;height:160px;aspect-ratio:auto;left:auto;right:20px;top:auto;bottom:90px;transform:none;background:transparent}
+#qr img{background:#fff;padding:10px;border-radius:14px;border:3px solid var(--ink);width:200px;height:200px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   KROEGQUIZ — basis
+   ========================================================= */
+const APP_VERSION = '3';
+const PDFJS_VERSION = '6.2.108';
+const LIBS = {
+  pdf: [`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs`, `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs`],
+  qr: ['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'],
+};
+const K = {guest: 'kq_guest', gname: 'kq_gname', live: 'kq_live', room: 'kq_room'};
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const del = k => { try { localStorage.removeItem(k); } catch {} };
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = (p = '') => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let ui = {screen: 'home'};
+
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = isErr ? 'err' : '', isErr ? 5000 : 2600);
+}
+function modal(html, opts = {}) {
+  $('#sheet').innerHTML = html + (opts.noClose ? '' : `<button class="btn block" data-a="close" style="margin-top:14px">Sluiten</button>`);
+  $('#modal').classList.add('open');
+}
+function closeModal() { $('#modal').classList.remove('open'); }
+const COLORS = ['#ff5a4e', '#ffc83d', '#2ec4b6', '#6a40d1', '#4d9dff', '#ff7ab6'];
+function confetti(n = 80) {
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const d = 2 + Math.random() * 2;
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = COLORS[i % COLORS.length];
+    c.style.animationDuration = d + 's'; c.style.borderRadius = Math.random() > .5 ? '50%' : '3px';
+    document.body.appendChild(c); setTimeout(() => c.remove(), d * 1000 + 100);
+  }, i * 25);
+}
+
+/* ---------- externe bibliotheken (met reserve-adressen) ---------- */
+const libLoads = {};
+function loadScript(name, ready) {
+  if (ready()) return Promise.resolve();
+  if (!libLoads[name]) libLoads[name] = (async () => {
+    for (const src of LIBS[name]) {
+      try {
+        await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+        if (ready()) return;
+      } catch {}
+    }
+    delete libLoads[name];
+    throw new Error('Kon een onderdeel niet laden. Check je internetverbinding.');
+  })();
+  return libLoads[name];
+}
+let pdfjsLib = null;
+async function loadPdfJs() {
+  if (pdfjsLib) return pdfjsLib;
+  let lastErr;
+  for (const src of LIBS.pdf) {
+    try {
+      const m = await import(src);
+      m.GlobalWorkerOptions.workerSrc = src.replace('pdf.min.mjs', 'pdf.worker.min.mjs');
+      return pdfjsLib = m;
+    } catch (e) { lastErr = e; }
+  }
+  throw new Error('De PDF-lezer kon niet laden (' + (lastErr?.message || 'onbekend') + ').');
+}
+
+/* ---------- IndexedDB: quizzen + plaatjes/media ---------- */
+const DB = {
+  _db: null,
+  open() {
+    if (this._db) return Promise.resolve(this._db);
+    return new Promise((ok, no) => {
+      const r = indexedDB.open('kroegquiz', 1);
+      r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('quizzes', {keyPath: 'id'}); d.createObjectStore('blobs'); };
+      r.onsuccess = () => { this._db = r.result; ok(r.result); };
+      r.onerror = () => no(r.error || new Error('Opslag niet beschikbaar'));
+    });
+  },
+  async tx(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((ok, no) => {
+      const t = d.transaction(store, mode); const s = t.objectStore(store); let res;
+      const r = fn(s); if (r) r.onsuccess = () => { res = r.result; };
+      t.oncomplete = () => ok(res); t.onerror = () => no(t.error); t.onabort = () => no(t.error || new Error('Opslaan afgebroken (schijf vol?)'));
+    });
+  },
+  put(store, val, key) { return this.tx(store, 'readwrite', s => s.put(val, key)); },
+  get(store, key) { return this.tx(store, 'readonly', s => s.get(key)); },
+  del(store, key) { return this.tx(store, 'readwrite', s => s.delete(key)); },
+  all(store) { return this.tx(store, 'readonly', s => s.getAll()); },
+  keys(store) { return this.tx(store, 'readonly', s => s.getAllKeys()); },
+};
+const urlCache = new Map();
+async function blobUrl(key) {
+  if (!key) return '';
+  if (urlCache.has(key)) return urlCache.get(key);
+  const b = await DB.get('blobs', key); if (!b) return '';
+  const u = URL.createObjectURL(b); urlCache.set(key, u); return u;
+}
+// Zet src van <img data-blob="key"> na het tekenen
+async function hydrateBlobs(root = document) {
+  for (const el of root.querySelectorAll('[data-blob]')) {
+    const k = el.dataset.blob; if (!k || el.dataset.done === k) continue;
+    el.dataset.done = k;
+    const u = await blobUrl(k); if (u && el.dataset.blob === k) el.src = u;
+  }
+}
+async function blobToDataUrl(key) {
+  const b = await DB.get('blobs', key); if (!b) return '';
+  return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+}
+
+/* ---------- antwoorden vergelijken ---------- */
+const STOP = new Set(['de', 'het', 'een', 'the', 'a', 'an', 'van', 'of', 'en', 'and', 'jaar', 'jaren']);
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/&/g, ' en ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).join(' ').trim();
+}
+function lev(a, b) {
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Eén geaccepteerd antwoord kan alternatieven hebben: "Luka Modric | Modric"
+function matchOne(given, accept) {
+  const g = norm(given); if (!g) return false;
+  for (const alt of String(accept).split('|')) {
+    const a = norm(alt); if (!a) continue;
+    if (g === a) return true;
+    const gn = g.match(/\d+/g), an = a.match(/\d+/g);
+    if (an && gn && an.join() === gn.join() && an.join().length >= 2) return true;
+    if (an && !isNaN(+a.replace(/ /g, '')) && gn) continue; // getallen moeten exact kloppen
+    const tol = a.length <= 4 ? 0 : a.length <= 8 ? 1 : 2;
+    if (lev(g, a) <= tol) return true;
+    if (g.length >= 4 && (a.includes(g) && g.length >= a.length * .45)) return true;
+    if (a.length >= 4 && g.includes(a)) return true;
+    // achternaam-regel: "modric" bij "luka modric"
+    const aw = a.split(' '); if (aw.length > 1 && g.length >= 4 && lev(g, aw[aw.length - 1]) <= (g.length > 6 ? 1 : 0)) return true;
+  }
+  return false;
+}
+// Antwoordvelden (volgorde maakt niet uit) tegen lijst geaccepteerde antwoorden. Geeft per veld true/false/null.
+function judgeFields(vals, accept) {
+  if (!accept || !accept.length) return vals.map(v => (String(v || '').trim() ? null : false));
+  const used = new Set();
+  return vals.map(v => {
+    if (!String(v || '').trim()) return false;
+    for (let i = 0; i < accept.length; i++) if (!used.has(i) && matchOne(v, accept[i])) { used.add(i); return true; }
+    return false;
+  });
+}
+
+/* =========================================================
+   PDF INLADEN — dia's renderen + structuur herkennen
+   ========================================================= */
+const FULL_W = 1600, PHONE_W = 960, THUMB_W = 320;
+
+// Welke tekenstappen horen bij de achtergrond? (Canva: wit vlak, kleur/verloop, dan één groot plaatje)
+function backgroundOps(OPS, ops, view) {
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  const W = view[2] - view[0], H = view[3] - view[1];
+  let ctm = [1, 0, 0, 1, 0, 0]; const st = []; const skip = new Set();
+  const cover = (x0, y0, x1, y1) => {
+    const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return Math.max(0, Math.min(Math.max(...xs), view[2]) - Math.max(Math.min(...xs), view[0])) * Math.max(0, Math.min(Math.max(...ys), view[3]) - Math.max(Math.min(...ys), view[1])) / (W * H);
+  };
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const f = ops.fnArray[i], a = ops.argsArray[i];
+    if (f === OPS.save) st.push(ctm);
+    else if (f === OPS.restore) ctm = st.pop() || ctm;
+    else if (f === OPS.transform) ctm = mul(ctm, a);
+    else if (f === OPS.paintFormXObjectBegin) { st.push(ctm); if (a && a[0]) ctm = mul(ctm, a[0]); }
+    else if (f === OPS.paintFormXObjectEnd) ctm = st.pop() || ctm;
+    else if (f === OPS.constructPath) {
+      if (a[0] === OPS.endPath) continue;
+      const mm = a[2]; if (mm && cover(mm[0], mm[1], mm[2], mm[3]) > 0.9) skip.add(i); else break;
+    }
+    else if (f === OPS.shadingFill) skip.add(i);
+    else if (f === OPS.paintImageXObject || f === OPS.paintInlineImageXObject) { if (cover(0, 0, 1, 1) > 0.85) skip.add(i); else break; }
+    else if (f === OPS.beginText || f === OPS.showText || f === OPS.paintImageMaskXObject || f === OPS.paintSolidColorImageMask) break;
+  }
+  return skip;
+}
+function canvasBlob(c, type, q) { return new Promise(r => c.toBlob(b => r(b), type, q)); }
+function scaled(src, w) {
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.round(src.height * w / src.width);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
+}
+function lumOf(canvas) {   // gemiddelde helderheid van de zichtbare (niet-transparante) pixels
+  const s = scaled(canvas, 96), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data;
+  let sum = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++; }
+  return n ? sum / n : 1;
+}
+function linesFrom(tc, view) {
+  const H = view[3] - view[1];
+  const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({s: i.str, x: i.transform[4], y: i.transform[5], size: Math.hypot(i.transform[2], i.transform[3]) || 12}));
+  items.sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for (const it of items) {
+    const ln = lines.find(l => Math.abs(l.y - it.y) < Math.max(l.size, it.size) * 0.45);
+    if (ln) { ln.parts.push(it); ln.size = Math.max(ln.size, it.size); } else lines.push({y: it.y, size: it.size, parts: [it]});
+  }
+  lines.sort((a, b) => b.y - a.y);
+  // Elementen op dezelfde hoogte maar ver uit elkaar (zoals puzzelvakjes) worden aparte regels
+  const out = [];
+  for (const l of lines) {
+    l.parts.sort((a, b) => a.x - b.x);
+    let cur = null;
+    for (const p of l.parts) {
+      if (cur && p.x - cur.end < cur.size * 3) { cur.s += (/\s$/.test(cur.s) ? '' : ' ') + p.s; cur.end = p.x + p.s.length * p.size * .5; }
+      else { cur = {s: p.s, size: p.size, end: p.x + p.s.length * p.size * .5, y: l.y / H}; out.push(cur); }
+    }
+  }
+  return out.map(o => ({s: o.s.replace(/\s+/g, ' ').trim(), size: Math.round(o.size), y: +o.y.toFixed(3)})).filter(o => o.s);
+}
+
+async function renderPdf(file, quizId, prefix, onProgress) {
+  const pdfjs = await loadPdfJs();
+  const buf = await file.arrayBuffer();
+  const doc = await pdfjs.getDocument({data: buf}).promise;
+  let title = file.name.replace(/\.pdf$/i, '');
+  try { const m = await doc.getMetadata(); const t = (m?.info?.Title || '').trim(); if (t && !/^(about:|https?:|file:|untitled|naamloos|microsoft (word|powerpoint))/i.test(t)) title = t; } catch {}
+  const pages = [];
+  const full = document.createElement('canvas'), fg = document.createElement('canvas');
+  for (let n = 1; n <= doc.numPages; n++) {
+    onProgress?.(n - 1, doc.numPages);
+    const page = await doc.getPage(n);
+    const vp = page.getViewport({scale: FULL_W / page.view[2]});
+    full.width = fg.width = Math.round(vp.width); full.height = fg.height = Math.round(vp.height);
+    const fctx = full.getContext('2d');
+    await page.render({canvasContext: fctx, canvas: null, viewport: vp}).promise;
+    const id = `${quizId}:${prefix}p${n}`;
+    const blobs = {
+      full: await canvasBlob(full, 'image/jpeg', 0.86),
+      phone: await canvasBlob(scaled(full, PHONE_W), 'image/jpeg', 0.74),
+      thumb: await canvasBlob(scaled(full, THUMB_W), 'image/jpeg', 0.7),
+    };
+    let fgKey = null, tone = 'dark';
+    try {
+      const ops = await page.getOperatorList();
+      const skip = backgroundOps(pdfjs.OPS, ops, page.view);
+      if (skip.size) {
+        const gctx = fg.getContext('2d', {alpha: true}); gctx.clearRect(0, 0, fg.width, fg.height);
+        await page.render({canvasContext: gctx, canvas: null, viewport: vp, background: 'rgba(0,0,0,0)', operationsFilter: i => !skip.has(i)}).promise;
+        let b = await canvasBlob(fg, 'image/webp', 0.86);
+        if (!b || b.type !== 'image/webp') b = await canvasBlob(fg, 'image/png');
+        blobs.fg = b; fgKey = id + ':fg';
+        tone = lumOf(fg) < 0.3 ? 'light' : 'dark';   // alleen bij echt donkere inhoud een licht podium
+      }
+    } catch (e) { console.warn('achtergrond scheiden mislukt op dia', n, e); }
+    const tc = await page.getTextContent();
+    const lines = linesFrom(tc, page.view);
+    for (const [k, b] of Object.entries(blobs)) await DB.put('blobs', b, `${id}:${k}`);
+    pages.push({id, n, full: id + ':full', phone: id + ':phone', thumb: id + ':thumb', fg: fgKey, tone, lines: lines.map(l => l.s), sizes: lines.map(l => l.size)});
+    page.cleanup();
+  }
+  onProgress?.(doc.numPages, doc.numPages);
+  try { await doc.destroy(); } catch {}
+  return {title, pages};
+}
+async function importPdf(file, onProgress) {
+  const quizId = uid('q');
+  const {title, pages} = await renderPdf(file, quizId, '', onProgress);
+  const q = {id: quizId, name: title, created: Date.now(), style: 'own', pages, rounds: structure(pages)};
+  await DB.put('quizzes', q);
+  return q;
+}
+// Extra PDF (bijv. een ronde van een vriend) achteraan toevoegen aan de open quiz
+async function addPdfToQuiz(file, onProgress) {
+  const {title, pages} = await renderPdf(file, quiz.id, uid('x') + '-', onProgress);
+  const rounds = structure(pages);
+  for (const r of rounds) {
+    r.from = title;
+    if (r.name === 'Intro') r.name = rounds.length === 1 ? title : `Intro · ${title}`;
+  }
+  quiz.pages.push(...pages);
+  quiz.rounds.push(...rounds);
+  await DB.put('quizzes', quiz);
+  return rounds;
+}
+
+/* ---------- herkenning ---------- */
+const RX_QHDR = /^(vraag|question)\s*\d*\s*[:.!]?\s*$/i;
+const RX_AHDR = /^(antwoord(en)?|answer|oplossing)\s*\d*\s*[:.!]?\s*$/i;
+const RX_ASK = /\b(we zoeken|zoeken we|raad|noem|welke?|wie|wat|waar|wanneer|hoeveel|hoe)\b/i;
+const cleanLines = p => p.lines.filter(l => !/^[?!.\s]+$/.test(l));
+const wordsOf = p => new Set(norm(cleanLines(p).join(' ')).split(' ').filter(w => w.length >= 2));
+function sim(a, b) {
+  const A = wordsOf(a), B = wordsOf(b); if (!A.size || !B.size) return 0;
+  let i = 0; for (const w of A) if (B.has(w)) i++;
+  return i / Math.min(A.size, B.size) * (Math.min(A.size, B.size) / Math.max(A.size, B.size)) ** 0.3;
+}
+function pageKind(p) {
+  const L = cleanLines(p); if (!L.length) return 'empty';
+  if (RX_AHDR.test(L[0]) || /^antwoord\b/i.test(L[0])) return 'ans';
+  if (RX_QHDR.test(L[0]) || /^vraag\s*\d+/i.test(L[0])) return 'q';
+  const t = L.join(' ');
+  if (/\?/.test(t)) return 'q';
+  if (RX_ASK.test(t) && t.length < 160 && L.length <= 4) return 'q';
+  return 'text';
+}
+function overviewNames(pages) {
+  let best = [];
+  for (const p of pages) {
+    const L = cleanLines(p);
+    if (L.length >= 3 && /^(\d+\s+)?rondes?\b|^programma|^vanavond/i.test(L[0]) && L.slice(1).every(l => l.length < 32)) {
+      if (L.length - 1 > best.length) best = L.slice(1);
+    }
+  }
+  return best;
+}
+function isRoundTitle(p, names) {
+  const L = cleanLines(p); if (!L.length || L.length > 3) return false;
+  const t = L.join(' ');
+  if (t.length > 40 || /\?/.test(t) || /^\d+\s+rondes?$/i.test(t) || /^\d+\s+rondes?\b/i.test(L[0])) return false;
+  if (RX_QHDR.test(L[0]) || RX_AHDR.test(L[0])) return false;
+  if (/ronde\b|round\b|^ronde/i.test(t)) return true;
+  const nt = norm(t);
+  return names.some(n => { const nn = norm(n); return nn.length >= 1 && (nt === nn || (nt.includes(nn) && nn.length >= 3) || (nn.includes(nt) && nt.length >= 3)); });
+}
+function newItem(type, pageIds) {
+  return {id: uid('i'), type, pages: pageIds, ask: 0, reveal: null, q: '', n: 1, accept: [], options: [], correct: null, order: [],
+    hotspot: null, estimate: null, timer: 0, media: [], phoneImg: true, flags: []};
+}
+function newRound(name) { return {id: uid('r'), name, mode: 'solo', drinks: 1, points: 1, speed: false, style: null, items: []}; }
+
+function structure(pages) {
+  const names = overviewNames(pages);
+  const rounds = [];
+  let round = newRound('Intro'); round.intro = true; rounds.push(round);
+  let cur = null;
+  const byId = Object.fromEntries(pages.map(p => [p.id, p]));
+  const last = it => byId[it.pages[it.pages.length - 1]], first = it => byId[it.pages[0]];
+  for (const p of pages) {
+    if (isRoundTitle(p, names) && !(cur && sim(p, last(cur)) > 0.8)) {
+      round = newRound([...new Set(cleanLines(p).map(l => l.trim()))].join(' ').replace(/\s+/g, ' '));
+      rounds.push(round);
+      cur = newItem('info', [p.id]); cur.title = true; round.items.push(cur);
+      continue;
+    }
+    const kind = pageKind(p);
+    const qItem = cur && cur.type === 'open';
+    if (kind === 'q') {
+      if (qItem && cur.reveal === null && sim(p, last(cur)) >= 0.6 && !/^vraag\s*\d+/i.test(cleanLines(p)[0] || '')) { cur.pages.push(p.id); continue; }
+      cur = newItem('open', [p.id]); round.items.push(cur); continue;
+    }
+    if (kind === 'ans' && cur) { if (cur.type === 'open' && cur.reveal === null) cur.reveal = cur.pages.length; cur.pages.push(p.id); continue; }
+    if (cur && kind !== 'empty' && sim(p, last(cur)) >= 0.5) { cur.pages.push(p.id); continue; }
+    if (qItem && cur.reveal === null) { cur.reveal = cur.pages.length; cur.pages.push(p.id); continue; }
+    cur = newItem('info', [p.id]); round.items.push(cur);
+  }
+  // Intro leeg? weg ermee
+  if (!rounds[0].items.length) rounds.shift();
+  for (const r of rounds) for (const it of r.items) enrich(it, byId, r);
+  // ronde zonder vragen = kijkronde
+  for (const r of rounds) if (!r.items.some(i => i.type !== 'info')) r.watch = true;
+  return rounds;
+}
+function stripHdr(L) { return L.filter(l => !RX_QHDR.test(l) && !RX_AHDR.test(l) && !/^vraag\s*\d+\s*$/i.test(l)); }
+function enrich(it, byId, round) {
+  const P = it.pages.map(id => byId[id]);
+  const firstL = cleanLines(P[0]);
+  // Puzzel (zoals De Slimste Mens): raster van korte woorden, daarna dia's waarop de oplossingen verschijnen
+  if (P.length >= 3 && firstL.length >= 9 && firstL.every(l => l.length <= 26)) {
+    const base = new Set(firstL.map(norm));
+    const lastL = cleanLines(P[P.length - 1]);
+    const sol = [...new Set(lastL.filter(l => !base.has(norm(l))))].filter(l => l.length <= 26);
+    if (sol.length >= 1 && sol.length <= 6) {
+      Object.assign(it, {type: 'open', n: sol.length, accept: sol, q: `Welke ${sol.length} verbanden zoeken we?`, reveal: 1, puzzle: true});
+      return;
+    }
+  }
+  if (it.type !== 'open') return;
+  const askL = stripHdr(cleanLines(P[it.ask]));
+  it.q = askL.join(' ').replace(/\s+/g, ' ').trim();
+  // meerkeuze: regels "A) ..." / "B. ..."
+  const opts = askL.map(l => l.match(/^([A-Fa-f])\s*[).:\-]\s*(.+)$/)).filter(Boolean);
+  if (opts.length >= 2) {
+    it.type = 'mc'; it.options = opts.map(m => m[2].trim());
+    it.q = askL.filter(l => !/^([A-Fa-f])\s*[).:\-]\s*/.test(l)).join(' ');
+  } else if (/waar of (niet waar|onwaar)|true or false|waar\s*\/\s*niet waar/i.test(it.q)) it.type = 'tf';
+  // antwoord uit de antwoord-dia
+  const ansL = it.reveal !== null ? stripHdr(cleanLines(P[it.reveal])).filter(l => !/^\(.*\)$/.test(l)) : [];
+  const ans = ansL.join(' ').replace(/\s+/g, ' ').replace(/\s+[A-Za-z]$/, '').trim();
+  const qn = it.q.toLowerCase();
+  const nm = qn.match(/\b(?:welke|noem|zoek(?:en)?)\s+(\d+)\b(?!\s+van)/) || qn.match(/\b(\d+)\s+bekende\b/);
+  if (nm) it.n = clamp(+nm[1], 1, 6);
+  if (/\ben\s+(welke|wie|wat|waar)\b/.test(qn)) it.n = Math.max(it.n, 2);
+  if (it.type === 'mc') {
+    const L = ans.match(/^([A-Fa-f])\b/); const byText = it.options.findIndex(o => norm(o) && norm(ans).includes(norm(o)));
+    it.correct = L ? 'abcdef'.indexOf(L[1].toLowerCase()) : byText >= 0 ? byText : null;
+  } else if (it.type === 'tf') {
+    it.correct = /niet waar|onwaar|false|fout/i.test(ans) ? 1 : /waar|true|klopt/i.test(ans) ? 0 : null;
+  } else if (ans) {
+    if (/\bnoem\b|\bvan de \d+\b|één van|een van/i.test(qn) || (/,/.test(ans) && / of /i.test(ans))) it.accept = ans.split(/\s*,\s*|\s+of\s+|\s+or\s+/i).filter(Boolean);
+    else if (it.n >= 2) it.accept = ans.split(/\s*,\s*|\s+en\s+|\s*&\s*/i).filter(Boolean).slice(0, 6);
+    else it.accept = [ans];
+  }
+  const musicy = /\b(nummer|liedje|artiest|zanger|zangeres|hoor je|intro|muziek|song)\b/i.test(it.q) || /muziek|music/i.test(round.name);
+  if (musicy) it.flags.push('media');
+  if (!ans && it.type === 'open') it.flags.push('noanswer');
+}
+
+/* =========================================================
+   CONTROLESTAP (editor)
+   ========================================================= */
+let quiz = null;
+const TYPES = [
+  ['info', '📺 Alleen tonen'], ['open', '✏️ Open vraag'], ['mc', '🔘 Meerkeuze'], ['tf', '👍 Waar / niet waar'],
+  ['tap', '👆 Aanwijzen'], ['order', '🔢 Volgorde'], ['estimate', '🎯 Schatten'], ['task', '🍺 Wie drinkt?'],
+];
+const TYPE_NAME = Object.fromEntries(TYPES);
+const isQuestion = it => it.type !== 'info';
+const scored = it => !['info', 'task'].includes(it.type);
+const pageById = id => quiz.pages.find(p => p.id === id);
+function findItem(id) {
+  for (const [ri, r] of quiz.rounds.entries()) { const ii = r.items.findIndex(i => i.id === id); if (ii >= 0) return {r, ri, it: r.items[ii], ii}; }
+  return null;
+}
+let saveT = null;
+function saveQuiz(now) {
+  clearTimeout(saveT);
+  const go = () => DB.put('quizzes', quiz).catch(e => toast('Opslaan mislukt: ' + e.message, true));
+  if (now) return go(); saveT = setTimeout(go, 400);
+}
+async function openQuiz(id, screen = 'edit') {
+  quiz = await DB.get('quizzes', id);
+  if (!quiz) return toast('Quiz niet gevonden.', true);
+  ui.screen = screen; render(); window.scrollTo(0, 0);
+}
+function stageStyle(r) { return r.style || quiz.style || 'own'; }
+
+function viewEdit() {
+  const nQ = quiz.rounds.reduce((a, r) => a + r.items.filter(scored).length, 0);
+  const flags = quiz.rounds.reduce((a, r) => a + r.items.filter(it => it.flags.includes('media') && !it.media.length).length, 0);
+  return `
+  <div class="topbar"><button class="btn sm" data-a="home">‹ Mijn quizzen</button><h2></h2>
+    <button class="btn red" data-a="host" data-id="${quiz.id}">▶ Spelen</button></div>
+  <div class="card stack">
+    <label class="lbl">Naam van de quiz</label>
+    <input type="text" data-qf="name" value="${esc(quiz.name)}">
+    <div class="row wrap"><div class="grow"><b>Achtergrond tijdens het spelen</b><div class="muted small">Per ronde kun je dit nog anders instellen.</div></div>
+      <div class="seg"><button class="${quiz.style !== 'app' ? 'on' : ''}" data-a="qstyle" data-v="own">Mijn eigen dia's</button><button class="${quiz.style === 'app' ? 'on' : ''}" data-a="qstyle" data-v="app">App-stijl</button></div></div>
+    <p class="muted small" style="margin:0">${quiz.pages.length} dia's · ${quiz.rounds.length} rondes · ${nQ} vragen.
+      Tik op een dia voor opties (vraag/antwoord kiezen, splitsen, media). Sleep een mp3 of mp4 op een dia om geluid of een filmpje toe te voegen.
+      Met <b>✨ Dia maken</b> maak je zelf extra vragen in de app.</p>
+    ${flags ? `<div class="warn">🎵 ${flags} vraag${flags > 1 ? 'en' : ''} hebben waarschijnlijk geluid nodig. Ze staan hieronder in het rood.</div>` : ''}
+  </div>
+  ${quiz.rounds.map((r, ri) => viewEditRound(r, ri)).join('')}
+  <div class="drop" data-a="pickaddpdf" data-mode="add" style="margin-top:18px">
+    <div class="bigemoji">➕📄</div>
+    <b style="font-size:18px">Rondes toevoegen uit een andere PDF</b>
+    <div class="muted small">Heeft een vriend een ronde gemaakt? Sleep zijn PDF hierheen. De rondes komen achteraan; met ↑ ↓ zet je ze op de goede plek.</div>
+    <input type="file" id="addpdfin" accept="application/pdf,.pdf" hidden>
+  </div>
+  <button class="btn block" data-a="addround" style="margin-top:12px">+ Lege ronde toevoegen</button>`;
+}
+function viewEditRound(r, ri) {
+  return `<div class="ed-round" id="r_${r.id}">
+    <div class="ed-rhead stack">
+      <div class="row"><input class="rname grow" type="text" data-rf="name" data-r="${r.id}" value="${esc(r.name)}">
+        ${r.from ? `<span class="pill">📄 ${esc(r.from)}</span>` : ''}
+        <button class="btn xs" data-a="rmove" data-r="${r.id}" data-d="-1" ${ri === 0 ? 'disabled' : ''} title="Ronde omhoog">↑</button>
+        <button class="btn xs" data-a="rmove" data-r="${r.id}" data-d="1" ${ri === quiz.rounds.length - 1 ? 'disabled' : ''} title="Ronde omlaag">↓</button>
+        ${ri > 0 ? `<button class="btn xs" data-a="rmerge" data-r="${r.id}" title="Voeg samen met de ronde erboven">⤒ samenvoegen</button>` : ''}
+        <button class="btn xs" data-a="rdel" data-r="${r.id}" title="Ronde verwijderen">🗑</button></div>
+      <div class="row wrap">
+        <div class="seg"><button class="${r.mode !== 'team' ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="mode" data-v="solo">🙋 Individueel</button><button class="${r.mode === 'team' ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="mode" data-v="team">👯 Teams</button></div>
+        <div class="seg"><button data-a="rstep" data-r="${r.id}" data-k="drinks" data-d="-1">−</button><button class="on">🍺 ${r.drinks} slok${r.drinks === 1 ? '' : 'ken'} bij fout</button><button data-a="rstep" data-r="${r.id}" data-k="drinks" data-d="1">+</button></div>
+        <div class="seg"><button data-a="rstep" data-r="${r.id}" data-k="points" data-d="-1">−</button><button class="on">⭐ ${r.points} punt${r.points === 1 ? '' : 'en'}</button><button data-a="rstep" data-r="${r.id}" data-k="points" data-d="1">+</button></div>
+        <div class="seg"><button class="${r.speed ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="speed" data-v="${r.speed ? '' : '1'}">⚡ Snelheidsbonus ${r.speed ? 'aan' : 'uit'}</button></div>
+        <div class="seg"><button class="${!r.style ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="style" data-v="">Stijl: zoals quiz</button><button class="${r.style === 'own' ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="style" data-v="own">Eigen</button><button class="${r.style === 'app' ? 'on' : ''}" data-a="rset" data-r="${r.id}" data-k="style" data-v="app">App</button></div>
+      </div>
+    </div>
+    ${r.items.map((it, ii) => viewEditItem(r, it, ii)).join('') || '<div class="ed-item muted">Nog leeg. Maak hieronder je eerste dia.</div>'}
+    <div class="ed-item" style="background:#fff8e6"><button class="btn sun" data-a="newslide" data-r="${r.id}">✨ Dia maken in deze ronde</button>
+      <span class="muted small">vraag, meerkeuze, foto, muziek, filmpje…</span></div>
+  </div>`;
+}
+function viewEditItem(r, it, ii) {
+  const needMedia = it.flags.includes('media') && !it.media.length;
+  const noAns = scored(it) && it.type === 'open' && !it.accept.length;
+  return `<div class="ed-item ${needMedia ? 'flag' : ''}" id="i_${it.id}">
+    <div class="row wrap" style="margin-bottom:4px">
+      <b class="grow">${it.title ? '🏷 Rondetitel' : isQuestion(it) ? TYPE_NAME[it.type] + (it.puzzle ? ' · puzzel' : '') : '📺 Dia' + (it.pages.length > 1 ? "'s" : '')}</b>
+      ${it.gen ? `<button class="btn xs sun" data-a="editslide" data-i="${it.id}">✏️ Bewerken</button>` : ''}
+      ${ii > 0 ? `<button class="btn xs" data-a="imerge" data-i="${it.id}" title="Plak deze dia's achter het vorige onderdeel">⤒ bij vorige</button>` : ''}
+      <button class="btn xs" data-a="newslide" data-r="${r.id}" data-at="${ii}" title="Nieuwe dia maken na dit onderdeel">+ hierna</button>
+      <button class="btn xs" data-a="idel" data-i="${it.id}" title="Verwijderen">🗑</button>
+    </div>
+    <div class="thumbs">${it.pages.map((pid, s) => {
+      const p = pageById(pid); const m = it.media.filter(x => x.step === s);
+      return `<div class="th" data-a="thumb" data-i="${it.id}" data-s="${s}" data-drop="${it.id}:${s}">
+        <img data-blob="${p.thumb}" alt="Dia ${p.n}"><span class="n">${p.n}</span>
+        <span class="b">${isQuestion(it) && s === it.ask ? '<span class="badge q">VRAAG</span>' : ''}${it.reveal === s ? '<span class="badge a">ANTWOORD</span>' : ''}</span>
+        ${m.length ? `<span class="m">${m.map(x => `<span class="badge m">${x.kind === 'file' && /^video/.test(x.mime || '') ? '🎬' : '🎵'} ${esc((x.name || x.kind).slice(0, 14))}</span>`).join(' ')}</span>` : ''}
+      </div>`;
+    }).join('')}</div>
+    ${needMedia ? `<div class="warn">🎵 Hier hoort waarschijnlijk geluid bij. Sleep je mp3 op de vraag-dia of tik op de dia → Media toevoegen.</div>` : ''}
+    <div class="typepick" style="margin:8px 0">${TYPES.map(([k, l]) => `<button class="${it.type === k ? 'on' : ''}" data-a="itype" data-i="${it.id}" data-v="${k}">${l}</button>`).join('')}</div>
+    ${isQuestion(it) ? viewEditFields(it, noAns) : ''}
+  </div>`;
+}
+function viewEditFields(it, noAns) {
+  const common = `<div class="row wrap" style="margin-top:8px">
+      <label class="row small"><b>⏱ Timer</b> <select data-if="timer" data-i="${it.id}" style="width:auto">${[0, 10, 15, 20, 30, 45, 60, 90, 120, 180].map(t => `<option value="${t}" ${+it.timer === t ? 'selected' : ''}>${t ? t + ' sec' : 'geen'}</option>`).join('')}</select></label>
+      <label class="row small"><b>📱 Dia ook op telefoon</b> <span class="switch"><input type="checkbox" data-if="phoneImg" data-i="${it.id}" ${it.phoneImg ? 'checked' : ''}><span></span></span></label>
+    </div>`;
+  if (it.type === 'task') return `<p class="muted small">Tijdens het spelen tik je aan wie er moet drinken (bijvoorbeeld: wie lachte er?).</p>`;
+  const q = `<label class="lbl">Vraag (zoals spelers hem op hun telefoon zien)</label><input type="text" data-if="q" data-i="${it.id}" value="${esc(it.q)}" placeholder="Laat leeg om alleen de dia te tonen">`;
+  let body = '';
+  if (it.type === 'open') body = `
+    <div class="ed-grid" style="margin-top:8px">
+      <div><label class="lbl">Antwoordvakjes</label><div class="seg"><button data-a="istep" data-i="${it.id}" data-k="n" data-d="-1">−</button><button class="on">${it.n}</button><button data-a="istep" data-i="${it.id}" data-k="n" data-d="1">+</button></div>
+        <p class="muted tiny" style="margin-top:6px">Meer vakjes = meer punten te halen (bijv. 3 verbanden).</p></div>
+      <div><label class="lbl">Goede antwoorden · één per regel · alternatieven met |</label>
+        <textarea data-if="accept" data-i="${it.id}" placeholder="bijv.&#10;Luka Modric | Modric">${esc(it.accept.join('\n'))}</textarea>
+        <p class="muted tiny" style="margin-top:4px">${it.n === 1 && it.accept.length > 1 ? 'Eén van deze antwoorden is genoeg.' : it.n > 1 ? `Per vakje telt elk goed antwoord één keer, volgorde maakt niet uit.` : 'Kleine typfouten worden goed gerekend; jij kunt altijd nog aanpassen.'}</p>
+        ${noAns ? '<div class="warn">Geen antwoord gevonden in de dia. Vul het in, of kijk tijdens het spelen zelf na.</div>' : ''}</div>
+    </div>`;
+  else if (it.type === 'mc') body = `<label class="lbl" style="margin-top:8px">Opties · tik op de letter van het goede antwoord</label>
+    ${it.options.map((o, i) => `<div class="row" style="margin:6px 0"><button class="btn xs ${it.correct === i ? 'mint' : ''}" data-a="iset" data-i="${it.id}" data-k="correct" data-v="${i}">${'ABCDEF'[i]}</button>
+      <input type="text" data-if="opt" data-o="${i}" data-i="${it.id}" value="${esc(o)}"><button class="btn xs" data-a="optdel" data-i="${it.id}" data-o="${i}">✕</button></div>`).join('')}
+    ${it.options.length < 6 ? `<button class="btn xs" data-a="optadd" data-i="${it.id}">+ optie</button>` : ''}`;
+  else if (it.type === 'tf') body = `<div class="row" style="margin-top:8px"><b>Goed antwoord:</b><div class="seg"><button class="${it.correct === 0 ? 'on' : ''}" data-a="iset" data-i="${it.id}" data-k="correct" data-v="0">Waar</button><button class="${it.correct === 1 ? 'on' : ''}" data-a="iset" data-i="${it.id}" data-k="correct" data-v="1">Niet waar</button></div></div>`;
+  else if (it.type === 'tap') body = `<label class="lbl" style="margin-top:8px">Tik op de dia waar het goede antwoord zit</label>
+    <div class="tapwrap" data-a="hotspot" data-i="${it.id}" style="max-width:520px;cursor:crosshair"><img data-blob="${pageById(it.pages[it.ask]).phone}">
+      ${it.hotspot ? `<div style="position:absolute;left:${it.hotspot.x * 100}%;top:${it.hotspot.y * 100}%;width:${it.hotspot.r * 200}%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--good);background:rgba(31,179,122,.25)"></div>` : ''}</div>
+    <div class="row small" style="margin-top:6px"><b>Marge</b><input type="range" min="2" max="25" value="${Math.round((it.hotspot?.r || .08) * 100)}" data-if="hsr" data-i="${it.id}" style="width:200px"></div>`;
+  else if (it.type === 'order') body = `<label class="lbl" style="margin-top:8px">In de goede volgorde · één per regel (spelers krijgen ze door elkaar)</label>
+    <textarea data-if="order" data-i="${it.id}">${esc(it.order.join('\n'))}</textarea>`;
+  else if (it.type === 'estimate') body = `<label class="lbl" style="margin-top:8px">Juiste getal (wie er het dichtst bij zit wint)</label>
+    <input type="number" data-if="estimate" data-i="${it.id}" value="${it.estimate ?? ''}" style="max-width:220px">`;
+  return q + body + common;
+}
+
+/* ---------- bewerk-acties ---------- */
+function reshape(it) {  // velden opschonen na wijzigingen
+  it.ask = clamp(it.ask, 0, it.pages.length - 1);
+  if (it.reveal !== null && (it.reveal <= it.ask || it.reveal >= it.pages.length)) it.reveal = null;
+  it.media = it.media.filter(m => m.step < it.pages.length);
+}
+function splitItem(id, s) {
+  const f = findItem(id); if (!f || s <= 0) return;
+  const it = f.it, rest = newItem('info', it.pages.slice(s));
+  rest.media = it.media.filter(m => m.step >= s).map(m => ({...m, step: m.step - s}));
+  it.pages = it.pages.slice(0, s); it.media = it.media.filter(m => m.step < s);
+  if (it.reveal !== null && it.reveal >= s) it.reveal = null;
+  reshape(it); f.r.items.splice(f.ii + 1, 0, rest);
+}
+function mergeItem(id) {
+  const f = findItem(id); if (!f || f.ii === 0) return;
+  const prev = f.r.items[f.ii - 1], off = prev.pages.length;
+  prev.pages.push(...f.it.pages); prev.media.push(...f.it.media.map(m => ({...m, step: m.step + off})));
+  if (prev.reveal === null && isQuestion(prev)) prev.reveal = off;
+  f.r.items.splice(f.ii, 1);
+}
+function newRoundAt(id, s) {
+  const f = findItem(id); if (!f) return;
+  if (s > 0) { splitItem(id, s); return newRoundAt(f.r.items[f.ii + 1].id, 0); }
+  const r = newRound('Nieuwe ronde'); r.items = f.r.items.splice(f.ii);
+  quiz.rounds.splice(f.ri + 1, 0, r);
+}
+function thumbMenu(d) {
+  const f = findItem(d.i); if (!f) return; const it = f.it, s = +d.s, p = pageById(it.pages[s]);
+  modal(`<h2>Dia ${p.n}</h2><img data-blob="${p.phone}" style="width:100%;border-radius:12px;border:3px solid var(--ink)">
+    <div class="stack" style="margin-top:12px">
+      ${isQuestion(it) && s !== it.ask && (it.reveal === null || s < it.reveal) ? `<button class="btn block" data-a="setask" data-i="${it.id}" data-s="${s}">✏️ Hier beginnen spelers te antwoorden</button>` : ''}
+      ${isQuestion(it) && s > it.ask && it.reveal !== s ? `<button class="btn block" data-a="setrev" data-i="${it.id}" data-s="${s}">✅ Dit is de antwoord-dia</button>` : ''}
+      ${s > 0 ? `<button class="btn block" data-a="split" data-i="${it.id}" data-s="${s}">✂️ Vanaf hier een nieuwe vraag / dia</button>` : ''}
+      <button class="btn block" data-a="newround" data-i="${it.id}" data-s="${s}">🏷 Vanaf hier een nieuwe ronde</button>
+      <button class="btn pink block" data-a="addmedia" data-i="${it.id}" data-s="${s}">🎵 Muziek of filmpje toevoegen</button>
+      ${it.media.filter(m => m.step === s).map(m => `<div class="row card flat" style="margin:0"><span class="grow">${m.kind === 'file' ? '📁' : '🔗'} ${esc(m.name || m.url)}${m.start ? ` · vanaf ${m.start}s` : ''}${m.hide ? ' · alleen geluid' : ''}</span><button class="btn xs" data-a="mdel" data-i="${it.id}" data-m="${m.id}">Verwijder</button></div>`).join('')}
+    </div>`);
+  hydrateBlobs($('#sheet'));
+}
+function mediaKind(url) {
+  if (/youtu\.?be/.test(url)) return 'youtube';
+  if (/soundcloud\.com/.test(url)) return 'soundcloud';
+  if (/open\.spotify\.com|spotify:/.test(url)) return 'spotify';
+  return 'url';
+}
+function mediaDialog(d) {
+  modal(`<h2>🎵 Muziek of filmpje</h2>
+    <p class="muted small">Kies een bestand (mp3, m4a, wav, mp4, mov…) of plak een link van YouTube, SoundCloud of Spotify. Het speelt af op de laptop zodra deze dia in beeld komt.</p>
+    <div class="stack">
+      <label class="btn sun block">📁 Bestand kiezen<input type="file" id="mfile" accept="audio/*,video/*" hidden></label>
+      <div class="center muted small">of</div>
+      <input type="url" id="murl" placeholder="https://www.youtube.com/watch?v=…">
+      <div class="row wrap"><label class="row small grow"><b>Start bij</b><input type="number" id="mstart" min="0" value="0" style="width:90px"> sec</label>
+        <label class="row small"><b>Beeld verbergen (alleen geluid)</b><span class="switch"><input type="checkbox" id="mhide"><span></span></span></label></div>
+      <p class="muted tiny">Tip voor muziekvragen: zet "beeld verbergen" aan bij YouTube, anders zie je titel en artiest.</p>
+      <button class="btn red block" data-a="msave" data-i="${d.i}" data-s="${d.s}">Toevoegen</button>
+    </div>`);
+}
+async function attachFile(itemId, step, file, opts = {}) {
+  const f = findItem(itemId); if (!f) return;
+  if (!/^(audio|video)\//.test(file.type) && !/\.(mp3|m4a|wav|ogg|aac|mp4|mov|webm|m4v)$/i.test(file.name)) return toast('Dat is geen geluid of video.', true);
+  const key = `${quiz.id}:m:${uid()}`;
+  toast('Bezig met opslaan…');
+  await DB.put('blobs', file, key);
+  f.it.media.push({id: uid('m'), step, kind: 'file', blob: key, name: file.name, mime: file.type || (/\.(mp4|mov|webm|m4v)$/i.test(file.name) ? 'video/mp4' : 'audio/mpeg'), start: opts.start || 0, hide: !!opts.hide});
+  f.it.flags = f.it.flags.filter(x => x !== 'media');
+  await saveQuiz(true); toast(`${file.name} toegevoegd ✓`); render();
+}
+const editActions = {
+  qstyle(d) { quiz.style = d.v; saveQuiz(); render(); },
+  rset(d) { const r = quiz.rounds.find(x => x.id === d.r); r[d.k] = d.k === 'speed' ? !!d.v : d.v || null; if (d.k === 'mode') r.mode = d.v; saveQuiz(); render(); },
+  rstep(d) { const r = quiz.rounds.find(x => x.id === d.r); r[d.k] = clamp((r[d.k] || 0) + +d.d, d.k === 'points' ? 0 : 0, 5); saveQuiz(); render(); },
+  rmerge(d) { const ri = quiz.rounds.findIndex(x => x.id === d.r); if (ri > 0) { quiz.rounds[ri - 1].items.push(...quiz.rounds[ri].items); quiz.rounds.splice(ri, 1); saveQuiz(); render(); } },
+  rmove(d) {
+    const i = quiz.rounds.findIndex(x => x.id === d.r), j = i + +d.d; if (j < 0 || j >= quiz.rounds.length) return;
+    [quiz.rounds[i], quiz.rounds[j]] = [quiz.rounds[j], quiz.rounds[i]]; saveQuiz(); render();
+    setTimeout(() => document.getElementById('r_' + d.r)?.scrollIntoView({block: 'center'}), 30);
+  },
+  rdel(d) {
+    const r = quiz.rounds.find(x => x.id === d.r);
+    modal(`<h2>Ronde verwijderen?</h2><p>"${esc(r.name)}" met ${r.items.length} onderdelen gaat uit de quiz. De dia's zelf blijven bewaard.</p>
+      <div class="row"><button class="btn grow" data-a="close">Nee</button><button class="btn red grow" data-a="rdelok" data-r="${d.r}">Verwijderen</button></div>`, {noClose: true});
+  },
+  rdelok(d) { quiz.rounds = quiz.rounds.filter(x => x.id !== d.r); saveQuiz(); closeModal(); render(); },
+  pickaddpdf(d, el, e) { if (e.target.id !== 'addpdfin') $('#addpdfin').click(); },
+  addround() { quiz.rounds.push(newRound('Nieuwe ronde')); saveQuiz(); render(); },
+  itype(d) {
+    const it = findItem(d.i).it; it.type = d.v;
+    if (d.v === 'mc' && !it.options.length) { it.options = ['', '', '', '']; it.correct = null; }
+    if (d.v === 'tf') it.correct = it.correct === 1 ? 1 : 0;
+    if (d.v === 'tap' && !it.hotspot) it.hotspot = null;
+    if (isQuestion(it) && it.reveal === null && it.pages.length > 1) it.reveal = it.pages.length - 1;
+    saveQuiz(); render();
+  },
+  istep(d) { const it = findItem(d.i).it; it[d.k] = clamp(it[d.k] + +d.d, 1, 8); saveQuiz(); render(); },
+  iset(d) { const it = findItem(d.i).it; it[d.k] = isNaN(+d.v) ? d.v : +d.v; saveQuiz(); render(); },
+  optadd(d) { findItem(d.i).it.options.push(''); saveQuiz(); render(); },
+  optdel(d) { const it = findItem(d.i).it; it.options.splice(+d.o, 1); if (it.correct >= it.options.length) it.correct = null; saveQuiz(); render(); },
+  imerge(d) { mergeItem(d.i); saveQuiz(); render(); },
+  idel(d) {
+    modal(`<h2>Onderdeel verwijderen?</h2><p>Deze dia('s) gaan uit de quiz.</p>
+      <div class="row"><button class="btn grow" data-a="close">Nee</button><button class="btn red grow" data-a="idelok" data-i="${d.i}">Verwijderen</button></div>`, {noClose: true});
+  },
+  idelok(d) { const f = findItem(d.i); if (f) f.r.items.splice(f.ii, 1); saveQuiz(); closeModal(); render(); },
+  thumb: thumbMenu,
+  setask(d) { const it = findItem(d.i).it; it.ask = +d.s; reshape(it); saveQuiz(); closeModal(); render(); },
+  setrev(d) { const it = findItem(d.i).it; it.reveal = +d.s; reshape(it); saveQuiz(); closeModal(); render(); },
+  split(d) { splitItem(d.i, +d.s); saveQuiz(); closeModal(); render(); },
+  newround(d) { newRoundAt(d.i, +d.s); saveQuiz(); closeModal(); render(); },
+  addmedia: mediaDialog,
+  async msave(d) {
+    const file = $('#mfile')?.files?.[0], url = $('#murl')?.value.trim(), start = +($('#mstart')?.value || 0), hide = $('#mhide')?.checked;
+    if (file) { closeModal(); return attachFile(d.i, +d.s, file, {start, hide}); }
+    if (!url) return toast('Kies een bestand of plak een link.', true);
+    const it = findItem(d.i).it;
+    it.media.push({id: uid('m'), step: +d.s, kind: mediaKind(url), url, name: url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40), start, hide});
+    it.flags = it.flags.filter(x => x !== 'media');
+    saveQuiz(); closeModal(); render();
+  },
+  mdel(d) { const it = findItem(d.i).it; it.media = it.media.filter(m => m.id !== d.m); saveQuiz(); closeModal(); render(); },
+  hotspot(d, el, e) {
+    const it = findItem(d.i).it, b = el.getBoundingClientRect();
+    it.hotspot = {x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1), r: it.hotspot?.r || .08};
+    saveQuiz(); render();
+  },
+};
+// tekstvelden: opslaan bij wijzigen, zonder opnieuw te tekenen
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.qf) { quiz[el.dataset.qf] = el.value; saveQuiz(); }
+  if (el.dataset.rf) { quiz.rounds.find(x => x.id === el.dataset.r)[el.dataset.rf] = el.value; saveQuiz(); }
+  if (el.dataset.if && el.dataset.i) {
+    const it = findItem(el.dataset.i)?.it; if (!it) return;
+    const k = el.dataset.if;
+    if (k === 'accept') it.accept = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+    else if (k === 'order') it.order = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+    else if (k === 'opt') it.options[+el.dataset.o] = el.value;
+    else if (k === 'timer') it.timer = +el.value;
+    else if (k === 'phoneImg') it.phoneImg = el.checked;
+    else if (k === 'estimate') it.estimate = el.value === '' ? null : +el.value;
+    else if (k === 'hsr') { it.hotspot = {...(it.hotspot || {x: .5, y: .5}), r: +el.value / 100}; render(); }
+    else it[k] = el.value;
+    if (k === 'accept' && it.accept.length) it.flags = it.flags.filter(x => x !== 'noanswer');
+    saveQuiz();
+  }
+});
+// media slepen op een dia
+document.addEventListener('dragover', e => { const t = e.target.closest?.('[data-drop]'); if (t || e.target.closest?.('.drop')) { e.preventDefault(); (t || e.target.closest('.drop')).classList.add(t ? 'drop-hover' : 'hover'); } });
+document.addEventListener('dragleave', e => { const t = e.target.closest?.('[data-drop],.drop'); if (t) t.classList.remove('drop-hover', 'hover'); });
+document.addEventListener('drop', e => {
+  const t = e.target.closest?.('[data-drop]'); const d = e.target.closest?.('.drop');
+  if (!t && !d) return; e.preventDefault();
+  const file = e.dataTransfer?.files?.[0]; if (!file) return;
+  if (t) { t.classList.remove('drop-hover'); const [id, s] = t.dataset.drop.split(':'); attachFile(id, +s, file); }
+  else { d.classList.remove('hover'); d.dataset.mode === 'add' ? startAddImport(file) : startImport(file); }
+});
+
+/* =========================================================
+   DIA-MAKER — dia's tekenen in de stijl van de app
+   Een gemaakte dia wordt net als een PDF-dia opgeslagen als plaatjes
+   (volledig, alleen-inhoud, telefoon, mini), zodat alles verder hetzelfde werkt.
+   ========================================================= */
+const GW = 1600, GH = 900;
+const INK = '#2b2240', OPT_COLORS = ['#ff5a4e', '#ffc83d', '#2ec4b6', '#4d9dff', '#ff7ab6', '#6a40d1'];
+async function genFonts() { try { await Promise.all([document.fonts.load('700 80px Fredoka'), document.fonts.load('800 40px Nunito')]); } catch {} }
+const HF = (s, w = 700) => `${w} ${s}px Fredoka, ui-rounded, system-ui, sans-serif`;
+const BF = (s, w = 800) => `${w} ${s}px Nunito, system-ui, sans-serif`;
+function genBg(x) {
+  const g = x.createLinearGradient(0, 0, GW, GH); g.addColorStop(0, '#3b2a8c'); g.addColorStop(1, '#6a40d1');
+  x.fillStyle = g; x.fillRect(0, 0, GW, GH);
+  for (const [cx, cy, r, c] of [[190, 160, 70, '#ff5a4e'], [1410, 720, 95, '#ffc83d'], [1290, 90, 45, '#2ec4b6'], [95, 790, 55, '#ff7ab6'], [1530, 360, 22, '#ffc83d'], [330, 860, 18, '#2ec4b6']]) {
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = c; x.globalAlpha = .9; x.fill(); x.globalAlpha = 1;
+  }
+}
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function card(x, X, Y, W, H, fill, r = 26) {
+  x.save(); rr(x, X, Y + 10, W, H, r); x.fillStyle = INK; x.fill();
+  rr(x, X, Y, W, H, r); x.fillStyle = fill; x.fill(); x.lineWidth = 6; x.strokeStyle = INK; x.stroke(); x.restore();
+}
+function wrap(x, text, maxW) {
+  const out = [];
+  for (const para of String(text || '').split('\n')) {
+    let line = '';
+    for (const w of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? line + ' ' + w : w;
+      if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+// Tekst zo groot mogelijk binnen een kader
+function fitText(x, text, X, Y, W, H, {max = 84, min = 30, font = HF, color = '#fff', align = 'center', stroke = true, lh = 1.15} = {}) {
+  let size = max, lines;
+  for (; size >= min; size -= 4) { x.font = font(size); lines = wrap(x, text, W); if (lines.length * size * lh <= H) break; }
+  x.font = font(size); x.textAlign = align; x.textBaseline = 'middle';
+  const total = lines.length * size * lh; let y = Y + (H - total) / 2 + size * lh / 2;
+  const tx = align === 'center' ? X + W / 2 : X;
+  for (const l of lines) {
+    if (stroke) { x.lineWidth = Math.max(6, size / 7); x.strokeStyle = INK; x.lineJoin = 'round'; x.strokeText(l, tx, y); }
+    x.fillStyle = color; x.fillText(l, tx, y); y += size * lh;
+  }
+}
+function label(x, text, cx, y, color = '#ffc83d') {
+  if (!text) return;
+  x.font = HF(54); const w = x.measureText(text).width + 70;
+  x.save(); x.translate(cx, y); x.rotate(-0.03);
+  card(x, -w / 2, -42, w, 84, color, 42);
+  x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 0, 2); x.restore();
+}
+async function drawImg(x, key, X, Y, W, H) {
+  const b = key ? await DB.get('blobs', key) : null; if (!b) return null;
+  let bmp; try { bmp = await createImageBitmap(b); } catch { return null; }
+  const s = Math.min(W / bmp.width, H / bmp.height), w = bmp.width * s, h = bmp.height * s, ix = X + (W - w) / 2, iy = Y + (H - h) / 2;
+  x.save(); rr(x, ix, iy + 10, w, h, 22); x.fillStyle = INK; x.fill();
+  rr(x, ix, iy, w, h, 22); x.clip(); x.drawImage(bmp, ix, iy, w, h); x.restore();
+  x.save(); rr(x, ix, iy, w, h, 22); x.lineWidth = 6; x.strokeStyle = INK; x.stroke(); x.restore();
+  return {ix, iy, w, h};
+}
+function optionsGrid(x, opts, top, bottom, {correct = null, reveal = false} = {}) {
+  const n = opts.length, cols = n <= 2 ? n : 2, rows = Math.ceil(n / cols);
+  const gap = 28, W = 1380, X0 = (GW - W) / 2, cw = (W - gap * (cols - 1)) / cols, ch = Math.min(150, (bottom - top - gap * (rows - 1)) / rows);
+  const y0 = top + (bottom - top - (rows * ch + gap * (rows - 1))) / 2;
+  opts.forEach((o, i) => {
+    const X = X0 + (i % cols) * (cw + gap), Y = y0 + Math.floor(i / cols) * (ch + gap);
+    const ok = reveal && i === correct, dim = reveal && i !== correct;
+    x.save(); if (dim) x.globalAlpha = .35;
+    card(x, X, Y, cw, ch, ok ? '#1fb37a' : '#fffdf8', 24);
+    // letterbolletje
+    x.beginPath(); x.arc(X + 70, Y + ch / 2, 42, 0, Math.PI * 2); x.fillStyle = OPT_COLORS[i % 6]; x.fill(); x.lineWidth = 5; x.strokeStyle = INK; x.stroke();
+    x.fillStyle = '#fff'; x.font = HF(48); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 6; x.strokeStyle = INK; x.strokeText('ABCDEF'[i], X + 70, Y + ch / 2 + 2); x.fillText('ABCDEF'[i], X + 70, Y + ch / 2 + 2);
+    fitText(x, (ok ? '✓ ' : '') + o, X + 135, Y + 10, cw - 160, ch - 20, {max: 46, min: 22, font: s => BF(s, 800), color: ok ? '#fff' : INK, align: 'left', stroke: false});
+    x.restore();
+  });
+}
+// spec: {layout, label, title, text, img, options, correct, reveal, emoji}
+async function drawSlide(x, spec, withBg) {
+  if (withBg) genBg(x); else x.clearRect(0, 0, GW, GH);
+  const L = spec.layout;
+  if (L === 'title') {
+    if (spec.emoji) { x.font = '170px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(spec.emoji, GW / 2, 250); }
+    fitText(x, spec.title || 'Nieuwe ronde', 120, spec.emoji ? 360 : 200, GW - 240, 360, {max: 150, min: 60});
+    if (spec.text) fitText(x, spec.text, 200, 700, GW - 400, 120, {max: 48, min: 26, font: s => BF(s)});
+    return;
+  }
+  label(x, spec.label, GW / 2, 95, spec.labelColor);
+  let top = 175, bottom = GH - 60;
+  const hasOpts = spec.options && spec.options.length;
+  if (spec.answer !== undefined) {   // antwoord-dia
+    if (spec.img) { await drawImg(x, spec.img, 200, top, GW - 400, 380); top += 410; }
+    if (hasOpts) { if (spec.title) { fitText(x, spec.title, 120, top, GW - 240, 110, {max: 52, min: 28}); top += 120; } optionsGrid(x, spec.options, top, bottom, {correct: spec.correct, reveal: true}); return; }
+    if (spec.title && !spec.img) { fitText(x, spec.title, 160, top, GW - 320, 160, {max: 52, min: 28}); top += 180; }
+    const h = Math.min(300, bottom - top);
+    card(x, 180, top + (bottom - top - h) / 2, GW - 360, h, '#ffc83d', 34);
+    fitText(x, spec.answer || '?', 230, top + (bottom - top - h) / 2 + 20, GW - 460, h - 40, {max: 110, min: 36, color: INK, stroke: false});
+    return;
+  }
+  if (spec.emoji) { x.font = '210px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(spec.emoji, GW / 2, top + 150); top += 300; }
+  if (spec.img) {
+    const imgH = hasOpts ? 330 : spec.title ? 470 : 650;
+    await drawImg(x, spec.img, 150, top, GW - 300, imgH); top += imgH + 24;
+  }
+  if (spec.title) {
+    const th = hasOpts ? (spec.img ? 90 : 220) : bottom - top;
+    fitText(x, spec.title, 120, top, GW - 240, th, {max: spec.img ? 64 : 96, min: 30}); top += th + 20;
+  }
+  if (spec.text && !hasOpts) fitText(x, spec.text, 200, Math.max(top, GH - 200), GW - 400, 120, {max: 44, min: 24, font: s => BF(s)});
+  if (hasOpts) optionsGrid(x, spec.options, top, bottom, {});
+}
+async function renderGenPage(spec) {
+  await genFonts();
+  const c = document.createElement('canvas'); c.width = GW; c.height = GH; const x = c.getContext('2d');
+  const id = `${quiz.id}:g${uid()}`;
+  await drawSlide(x, spec, true);
+  const blobs = {full: await canvasBlob(c, 'image/jpeg', .88), phone: await canvasBlob(scaled(c, PHONE_W), 'image/jpeg', .76), thumb: await canvasBlob(scaled(c, THUMB_W), 'image/jpeg', .72)};
+  const f = document.createElement('canvas'); f.width = GW; f.height = GH; const fx = f.getContext('2d');
+  await drawSlide(fx, spec, false);
+  let fb = await canvasBlob(f, 'image/webp', .88); if (!fb || fb.type !== 'image/webp') fb = await canvasBlob(f, 'image/png');
+  blobs.fg = fb;
+  for (const [k, b] of Object.entries(blobs)) await DB.put('blobs', b, `${id}:${k}`);
+  return {id, n: '✎', gen: true, full: id + ':full', phone: id + ':phone', thumb: id + ':thumb', fg: id + ':fg', tone: 'dark', lines: [spec.title || '', spec.answer || ''].filter(Boolean)};
+}
+
+/* =========================================================
+   DIA-MAKER — formulier
+   ========================================================= */
+const TEMPLATES = [
+  {k: 'title', icon: '🏷', name: 'Rondetitel', desc: 'Grote titel aan het begin van een ronde'},
+  {k: 'open', icon: '✏️', name: 'Open vraag', desc: 'Vraag + antwoord, eventueel met foto'},
+  {k: 'mc', icon: '🔘', name: 'Meerkeuze', desc: '2 tot 6 opties, één is goed'},
+  {k: 'tf', icon: '👍', name: 'Waar of niet waar', desc: 'Stelling, spelers kiezen'},
+  {k: 'photo', icon: '🖼', name: 'Fotovraag', desc: 'Grote foto: wie of wat is dit?'},
+  {k: 'tap', icon: '👆', name: 'Aanwijzen', desc: 'Spelers tikken op een plek in de foto'},
+  {k: 'music', icon: '🎵', name: 'Muziekvraag', desc: 'Fragment afspelen, raad het nummer'},
+  {k: 'video', icon: '🎬', name: 'Filmpje', desc: 'Filmpje tonen, eventueel met vraag'},
+  {k: 'estimate', icon: '🎯', name: 'Schatvraag', desc: 'Wie het dichtst bij zit, wint'},
+  {k: 'order', icon: '🔢', name: 'Volgorde', desc: 'Zet ze in de goede volgorde'},
+  {k: 'text', icon: '📝', name: 'Tekstdia', desc: 'Uitleg, regels, pauze…'},
+  {k: 'task', icon: '🍺', name: 'Opdracht', desc: 'Bijv. wie lacht, drinkt. Jij wijst aan wie.'},
+];
+const TPL = Object.fromEntries(TEMPLATES.map(t => [t.k, t]));
+const DEF_LABEL = {open: 'VRAAG', mc: 'MEERKEUZE', tf: 'WAAR OF NIET WAAR?', photo: 'WIE OF WAT IS DIT?', tap: 'WIJS AAN', music: 'MUZIEK', video: 'FILMPJE', estimate: 'SCHATTEN', order: 'VOLGORDE', text: '', task: 'OPDRACHT'};
+const DEF_TITLE = {music: 'Welk nummer hoor je?', tf: '', task: 'Wie lacht, drinkt!'};
+const HAS = {
+  img: ['open', 'mc', 'tf', 'photo', 'tap', 'text', 'task', 'estimate'],
+  answers: ['open', 'photo', 'music', 'video'],
+  media: ['music', 'video', 'open', 'text', 'task', 'photo'],
+  timer: ['open', 'mc', 'tf', 'photo', 'tap', 'music', 'video', 'estimate', 'order'],
+};
+const needImg = t => t === 'photo' || t === 'tap';
+const needMedia = t => t === 'music' || t === 'video';
+
+function newSlide(d) {
+  ui.gform = {step: 'pick', r: d.r, at: d.at === undefined ? -1 : +d.at};
+  slideModal();
+}
+function editSlide(itemId) {
+  const f = findItem(itemId); if (!f?.it.gen) return;
+  ui.gform = {...JSON.parse(JSON.stringify(f.it.gen)), step: 'form', r: f.r.id, itemId, media: f.it.media.filter(m => m.step === 0)[0] || null, timer: f.it.timer};
+  slideModal();
+}
+function pickTpl(k) {
+  const g = ui.gform;
+  Object.assign(g, {step: 'form', tpl: k, label: DEF_LABEL[k] ?? '', title: DEF_TITLE[k] ?? '', text: '', img: null, answers: '', n: 1,
+    options: k === 'mc' ? ['', '', '', ''] : [], correct: k === 'tf' ? 0 : null, est: '', order: '', media: null, timer: 0});
+  slideModal();
+}
+function slideModal() {
+  const g = ui.gform;
+  if (g.step === 'pick') {
+    modal(`<h2>Nieuwe dia maken</h2><p class="muted small">Kies wat voor dia. De app maakt hem in de kroegquiz-stijl, en bij vragen meteen ook een antwoord-dia.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">${TEMPLATES.map(t => `
+        <button class="btn" data-a="gtpl" data-k="${t.k}" style="flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;height:auto;padding:12px">
+          <span style="font-size:28px">${t.icon}</span><b>${t.name}</b><span class="muted tiny" style="font-weight:600">${t.desc}</span></button>`).join('')}</div>`);
+    return;
+  }
+  const t = g.tpl, T = TPL[t];
+  const field = (lbl, html) => `<div><label class="lbl">${lbl}</label>${html}</div>`;
+  const inp = (k, ph = '', type = 'text') => `<input type="${type}" data-gf="${k}" value="${esc(g[k] ?? '')}" placeholder="${esc(ph)}">`;
+  let f = '';
+  if (t !== 'title') f += field('Bovenschrift (klein label bovenaan)', inp('label', 'bijv. VRAAG 3'));
+  f += field(t === 'title' ? 'Naam van de ronde' : t === 'text' || t === 'task' ? 'Titel' : t === 'video' ? 'Titel of vraag (mag leeg)' : 'Vraag', `<textarea data-gf="title" rows="2" placeholder="${t === 'title' ? 'bijv. Muziekronde' : 'Typ hier je vraag'}">${esc(g.title || '')}</textarea>`);
+  if (['title', 'text', 'task'].includes(t)) f += field('Extra tekst (mag leeg)', `<textarea data-gf="text" rows="2">${esc(g.text || '')}</textarea>`);
+  if (HAS.img.includes(t)) f += field(needImg(t) ? 'Foto (verplicht)' : 'Foto (mag leeg)', `<div class="row wrap">
+      <label class="btn sm sun">🖼 ${g.img ? 'Andere foto' : 'Foto kiezen'}<input type="file" id="gfimg" accept="image/*" hidden></label>
+      ${g.img ? `<img data-blob="${g.img}" style="height:60px;border-radius:8px;border:2px solid var(--ink)"><button class="btn xs" data-a="gfimgdel">✕</button>` : ''}</div>`);
+  if (t === 'mc') f += field('Opties · tik op de letter van het goede antwoord', g.options.map((o, i) => `<div class="row" style="margin:6px 0">
+      <button class="btn xs ${g.correct === i ? 'mint' : ''}" data-a="gfcor" data-v="${i}">${'ABCDEF'[i]}</button><input type="text" data-gf="opt" data-o="${i}" value="${esc(o)}">
+      ${g.options.length > 2 ? `<button class="btn xs" data-a="gfoptdel" data-o="${i}">✕</button>` : ''}</div>`).join('') + (g.options.length < 6 ? `<button class="btn xs" data-a="gfoptadd">+ optie</button>` : ''));
+  if (t === 'tf') f += field('Goed antwoord', `<div class="seg"><button class="${g.correct === 0 ? 'on' : ''}" data-a="gfcor" data-v="0">Waar</button><button class="${g.correct === 1 ? 'on' : ''}" data-a="gfcor" data-v="1">Niet waar</button></div>`);
+  if (HAS.answers.includes(t)) f += `<div class="ed-grid">${field('Vakjes', `<div class="seg"><button data-a="gfn" data-d="-1">−</button><button class="on">${g.n}</button><button data-a="gfn" data-d="1">+</button></div>`)}
+      ${field(t === 'video' ? 'Goed antwoord (leeg = geen vraag, alleen kijken)' : 'Goed antwoord · één per regel · alternatieven met |', `<textarea data-gf="answers" rows="2" placeholder="${t === 'music' ? 'bijv. Bohemian Rhapsody | Queen' : 'bijv. Amsterdam'}">${esc(g.answers || '')}</textarea>`)}</div>`;
+  if (t === 'estimate') f += field('Juiste getal', inp('est', 'bijv. 1969', 'number'));
+  if (t === 'order') f += field('In de goede volgorde · één per regel', `<textarea data-gf="order" rows="4" placeholder="Oudste&#10;…&#10;Nieuwste">${esc(g.order || '')}</textarea>`);
+  if (HAS.media.includes(t)) {
+    const m = g.media;
+    f += field(needMedia(t) ? (t === 'music' ? 'Muziek (verplicht)' : 'Filmpje (verplicht)') : 'Geluid of filmpje (mag leeg)', `
+      ${m ? `<div class="row card flat" style="margin:0 0 8px"><span class="grow">${m.kind === 'file' ? '📁' : '🔗'} ${esc(m.name || m.url)}</span><button class="btn xs" data-a="gfmdel">✕</button></div>` : ''}
+      <div class="row wrap"><label class="btn sm pink">📁 Bestand<input type="file" id="gfmedia" accept="audio/*,video/*" hidden></label>
+        <input type="url" id="gfurl" placeholder="of plak een YouTube / SoundCloud / Spotify-link" style="flex:1;min-width:220px"><button class="btn sm" data-a="gfurl">Gebruik link</button></div>
+      <div class="row wrap" style="margin-top:6px"><label class="row small"><b>Start bij</b><input type="number" data-gf="start" min="0" value="${g.start || 0}" style="width:80px"> sec</label>
+        <label class="row small"><b>Beeld verbergen</b><span class="switch"><input type="checkbox" data-gf="hide" ${g.hide ?? (t === 'music') ? 'checked' : ''}><span></span></span></label></div>`);
+  }
+  if (HAS.timer.includes(t)) f += field('⏱ Timer', `<select data-gf="timer" style="width:auto">${[0, 10, 15, 20, 30, 45, 60, 90, 120].map(s => `<option value="${s}" ${+g.timer === s ? 'selected' : ''}>${s ? s + ' sec' : 'geen'}</option>`).join('')}</select>`);
+  modal(`<div class="row"><h2 class="grow" style="margin:0">${T.icon} ${T.name}</h2>${g.itemId ? '' : '<button class="btn xs" data-a="gback">‹ andere soort</button>'}</div>
+    <div class="row wrap" style="align-items:flex-start;gap:16px;margin-top:10px">
+      <div class="stack" style="flex:1 1 320px">${f}</div>
+      <div style="flex:1 1 300px;position:sticky;top:0"><label class="lbl">Voorbeeld</label>
+        <canvas id="gprev" width="1600" height="900" style="width:100%;border-radius:12px;border:3px solid var(--ink)"></canvas>
+        ${['title', 'text', 'task', 'tap'].includes(t) || (t === 'video' && !g.answers?.trim()) ? '' : `<label class="lbl" style="margin-top:8px">Antwoord-dia</label><canvas id="gprev2" width="1600" height="900" style="width:100%;border-radius:12px;border:3px solid var(--ink)"></canvas>`}
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn grow" data-a="close">Annuleren</button><button class="btn red grow big" data-a="gsave">${g.itemId ? 'Opslaan' : 'Toevoegen'}</button></div>`, {noClose: true});
+  $('#modal .sheet').style.maxWidth = '1100px';
+  hydrateBlobs($('#sheet')); previewSlide();
+}
+function slideSpecs(g) {
+  const t = g.tpl, title = (g.title || '').trim(), label = (g.label || '').trim();
+  const acc = (g.answers || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const nice = acc.map(a => a.split('|')[0].trim()).join(g.n > 1 ? ' · ' : ' / ');
+  const opts = t === 'mc' ? g.options.map(o => o.trim()).filter(Boolean) : t === 'tf' ? ['Waar', 'Niet waar'] : null;
+  const ord = (g.order || '').split('\n').map(s => s.trim()).filter(Boolean);
+  switch (t) {
+    case 'title': return [{layout: 'title', title, text: g.text}];
+    case 'text': return [{layout: 'q', label, title, text: g.text, img: g.img}];
+    case 'task': return [{layout: 'q', label, title, text: g.text, img: g.img, emoji: g.img ? '' : '🍺', labelColor: '#ff7ab6'}];
+    case 'mc': case 'tf': return [{layout: 'q', label, title, img: g.img, options: opts}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', title, img: null, options: opts, correct: g.correct, answer: ''}];
+    case 'tap': return [{layout: 'q', label, title, img: g.img}];
+    case 'music': return [{layout: 'q', label, title, emoji: '🎵'}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', answer: nice || '?'}];
+    case 'video': return acc.length ? [{layout: 'q', label, title, emoji: '🎬'}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', title, answer: nice}] : [{layout: 'q', label, title, emoji: '🎬'}];
+    case 'estimate': return [{layout: 'q', label, title, img: g.img}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', title, answer: g.est === '' ? '?' : String(g.est)}];
+    case 'order': return [{layout: 'q', label, title, options: shuffle(ord).slice(0, 6)}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', title, answer: ord.map((o, i) => `${i + 1}. ${o}`).join('\n')}];
+    default: return [{layout: 'q', label, title, img: g.img}, {layout: 'q', label: 'ANTWOORD', labelColor: '#2ec4b6', title: g.img ? '' : title, img: g.img, answer: nice || '?'}];
+  }
+}
+let prevT = null;
+function previewSlide() {
+  clearTimeout(prevT);
+  prevT = setTimeout(async () => {
+    await genFonts();
+    const specs = slideSpecs(ui.gform);
+    for (const [i, id] of ['gprev', 'gprev2'].entries()) {
+      const c = $('#' + id); if (!c || !specs[i]) continue;
+      await drawSlide(c.getContext('2d'), specs[i], true);
+    }
+  }, 120);
+}
+async function saveSlide() {
+  const g = ui.gform, t = g.tpl;
+  const acc = (g.answers || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (needImg(t) && !g.img) return toast('Kies eerst een foto.', true);
+  if (needMedia(t) && !g.media) return toast(t === 'music' ? 'Voeg eerst muziek toe (bestand of link).' : 'Voeg eerst een filmpje toe.', true);
+  if (t === 'mc' && (g.options.filter(o => o.trim()).length < 2 || g.correct === null || !g.options[g.correct]?.trim())) return toast('Vul minstens 2 opties in en tik op de letter van het goede antwoord.', true);
+  if (t === 'order' && (g.order || '').split('\n').filter(s => s.trim()).length < 2) return toast('Vul minstens 2 dingen in voor de volgorde.', true);
+  if (!['title', 'text', 'task', 'video', 'music'].includes(t) && !(g.title || '').trim() && !g.img) return toast('Vul een vraag in.', true);
+  const btn = $('[data-a=gsave]'); if (btn) { btn.disabled = true; btn.textContent = 'Bezig…'; }
+  const specs = slideSpecs(g);
+  const pages = []; for (const s of specs) pages.push(await renderGenPage(s));
+  // onderdeel opbouwen
+  const type = {title: 'info', text: 'info', task: 'task', mc: 'mc', tf: 'tf', tap: 'tap', estimate: 'estimate', order: 'order', video: acc.length ? 'open' : 'info'}[t] || 'open';
+  let it;
+  const f = g.itemId ? findItem(g.itemId) : null;
+  if (f) {
+    it = f.it;
+    for (const pid of it.pages) { const p = pageById(pid); if (p?.gen) { for (const k of ['full', 'phone', 'thumb', 'fg']) DB.del('blobs', p[k]).catch(() => {}); quiz.pages = quiz.pages.filter(x => x.id !== pid); } }
+  } else it = newItem(type, []);
+  const keepHot = it.hotspot;
+  Object.assign(it, newItem(type, pages.map(p => p.id)), {id: it.id, hotspot: t === 'tap' ? keepHot : null});
+  quiz.pages.push(...pages);
+  it.title = t === 'title';
+  it.q = (g.title || '').replace(/\s+/g, ' ').trim();
+  if (type === 'open') { it.n = clamp(g.n || 1, 1, 8); it.accept = acc; }
+  if (type === 'mc') { const keep = g.options.map((o, i) => [o.trim(), i]).filter(([o]) => o); it.options = keep.map(([o]) => o); it.correct = keep.findIndex(([, i]) => i === g.correct); }
+  if (type === 'tf') it.correct = g.correct;
+  if (type === 'estimate') it.estimate = g.est === '' ? null : +g.est;
+  if (type === 'order') it.order = (g.order || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (pages.length > 1 && type !== 'info' && type !== 'task') it.reveal = 1;
+  it.timer = +g.timer || 0;
+  it.phoneImg = !!g.img || t === 'mc' || t === 'tap';
+  if (g.media) it.media = [{...g.media, step: 0, start: +g.start || 0, hide: g.hide ?? (t === 'music'), id: g.media.id || uid('m')}];
+  const {step, r: _r, at, itemId, media, ...keep} = g;
+  it.gen = {...keep, media: g.media};
+  if (!f) {
+    const r = quiz.rounds.find(x => x.id === g.r) || quiz.rounds[quiz.rounds.length - 1] || (quiz.rounds.push(newRound('Ronde 1')), quiz.rounds[0]);
+    if (t === 'title' && !r.items.length && /^nieuwe ronde$/i.test(r.name)) r.name = it.q || r.name;
+    const pos = g.at < 0 ? r.items.length : g.at + 1;
+    r.items.splice(pos, 0, it);
+  }
+  await saveQuiz(true); closeModal(); ui.gform = null; render();
+  setTimeout(() => document.getElementById('i_' + it.id)?.scrollIntoView({block: 'center'}), 40);
+  toast(f ? '✓ Dia bijgewerkt' : '✓ Dia toegevoegd');
+}
+const builderActions = {
+  newslide: newSlide,
+  editslide(d) { editSlide(d.i); },
+  gtpl(d) { pickTpl(d.k); },
+  gback() { ui.gform.step = 'pick'; slideModal(); },
+  gsave: saveSlide,
+  gfcor(d) { ui.gform.correct = +d.v; slideModal(); },
+  gfoptadd() { ui.gform.options.push(''); slideModal(); },
+  gfoptdel(d) { const g = ui.gform; g.options.splice(+d.o, 1); if (g.correct === +d.o) g.correct = null; else if (g.correct > +d.o) g.correct--; slideModal(); },
+  gfn(d) { ui.gform.n = clamp((ui.gform.n || 1) + +d.d, 1, 8); slideModal(); },
+  gfimgdel() { ui.gform.img = null; slideModal(); },
+  gfmdel() { ui.gform.media = null; slideModal(); },
+  gfurl() { const u = $('#gfurl')?.value.trim(); if (!u) return toast('Plak eerst een link.', true); ui.gform.media = {kind: mediaKind(u), url: u, name: u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)}; slideModal(); },
+  async newquiz() {
+    const id = uid('q');
+    quiz = {id, name: 'Nieuwe quiz', created: Date.now(), style: 'own', pages: [], rounds: [newRound('Ronde 1')]};
+    await DB.put('quizzes', quiz); ui.screen = 'edit'; render(); refreshQuizzes();
+    newSlide({r: quiz.rounds[0].id});
+  },
+};
+// formuliervelden bijhouden
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset?.gf || !ui.gform) return;
+  const k = el.dataset.gf, g = ui.gform;
+  if (k === 'opt') g.options[+el.dataset.o] = el.value;
+  else if (k === 'hide') g.hide = el.checked;
+  else g[k] = el.value;
+  previewSlide();
+});
+document.addEventListener('change', async e => {
+  const el = e.target; if (!ui.gform) return;
+  if (el.dataset?.gf === 'hide') { ui.gform.hide = el.checked; }
+  if (el.id === 'gfimg' && el.files[0]) {
+    const key = `${quiz.id}:img:${uid()}`; await DB.put('blobs', el.files[0], key); ui.gform.img = key; slideModal();
+  }
+  if (el.id === 'gfmedia' && el.files[0]) {
+    const file = el.files[0], key = `${quiz.id}:m:${uid()}`; toast('Bezig met opslaan…'); await DB.put('blobs', file, key);
+    ui.gform.media = {kind: 'file', blob: key, name: file.name, mime: file.type || (/\.(mp4|mov|webm|m4v)$/i.test(file.name) ? 'video/mp4' : 'audio/mpeg')};
+    slideModal();
+  }
+});
+
+/* =========================================================
+   VERBINDING — via openbare MQTT-servers (websocket)
+   Werkt op elk netwerk: telefoon en laptop praten allebei met dezelfde
+   berichtenserver, er hoeft geen rechtstreekse lijn tussen te bestaan.
+   De laptop zit op alle servers tegelijk; een telefoon probeert ze op volgorde.
+   ========================================================= */
+const BROKERS = window.KQ_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => CODE_CHARS[x % CODE_CHARS.length]).join('');
+let wl = null;
+async function wakeLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch {} }
+
+/* ---------- mini-MQTT 3.1.1 client (QoS 0) ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+function mqStr(s) { const b = te.encode(s); const o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+function mqPacket(first, ...parts) {
+  const len = parts.reduce((a, p) => a + p.length, 0);
+  const lb = []; let x = len; do { let d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; lb.push(d); } while (x > 0);
+  const o = new Uint8Array(1 + lb.length + len); o[0] = first; o.set(lb, 1); let off = 1 + lb.length;
+  for (const p of parts) { o.set(p, off); off += p.length; }
+  return o;
+}
+class MiniMqtt {
+  constructor(url) { this.url = url; this.h = {}; this.pid = 1; this.connected = false; this.subWait = new Map(); this.buf = new Uint8Array(0); }
+  on(e, f) { (this.h[e] ||= []).push(f); return this; }
+  emit(e, ...a) { for (const f of this.h[e] || []) { try { f(...a); } catch (err) { console.error(err); } } }
+  connect(timeout = 7000) {
+    return new Promise((ok, no) => {
+      let done = false;
+      const fin = e => { if (done) return; done = true; clearTimeout(t); e ? no(e) : ok(this); };
+      const t = setTimeout(() => { fin(new Error('time-out')); this.close(); }, timeout);
+      let ws;
+      try { ws = this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { return fin(e); }
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => {
+        const id = 'kq' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6);
+        ws.send(mqPacket(0x10, Uint8Array.of(0, 4, 77, 81, 84, 84, 4, 0x02, 0, 45), mqStr(id.slice(0, 23))));
+      };
+      ws.onmessage = ev => this._data(new Uint8Array(ev.data), fin);
+      ws.onerror = () => fin(new Error('websocket-fout'));
+      ws.onclose = () => { const was = this.connected; this.connected = false; clearInterval(this.ping); fin(new Error('gesloten')); if (was) this.emit('close'); };
+    });
+  }
+  _data(chunk, fin) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); this.buf = b;
+    for (;;) {
+      const B = this.buf; if (B.length < 2) return;
+      let len = 0, mul = 1, i = 1, byte;
+      do { if (i >= B.length) return; byte = B[i++]; len += (byte & 127) * mul; mul *= 128; } while (byte & 128);
+      if (B.length < i + len) return;
+      const first = B[0], body = B.subarray(i, i + len); this.buf = B.slice(i + len);
+      const type = first >> 4;
+      if (type === 2) {   // CONNACK
+        if (body[1] === 0) { this.connected = true; this.ping = setInterval(() => { try { this.ws.send(Uint8Array.of(0xC0, 0)); } catch {} }, 20000); fin(); }
+        else { fin(new Error('geweigerd (' + body[1] + ')')); this.close(); }
+      } else if (type === 3) {   // PUBLISH
+        const qos = (first >> 1) & 3, tl = (body[0] << 8) | body[1];
+        const tp = td.decode(body.subarray(2, 2 + tl)); let off = 2 + tl;
+        if (qos > 0) { const id = body.subarray(off, off + 2); off += 2; if (qos === 1) try { this.ws.send(Uint8Array.of(0x40, 2, id[0], id[1])); } catch {} }
+        this.emit('message', tp, td.decode(body.subarray(off)));
+      } else if (type === 9) {   // SUBACK
+        const id = (body[0] << 8) | body[1]; this.subWait.get(id)?.(); this.subWait.delete(id);
+      }
+    }
+  }
+  subscribe(tp) {
+    const id = this.pid++ & 0xffff || 1;
+    return new Promise(res => {
+      this.subWait.set(id, res); setTimeout(() => { if (this.subWait.has(id)) { this.subWait.delete(id); res(); } }, 4000);
+      try { this.ws.send(mqPacket(0x82, Uint8Array.of(id >> 8, id & 255), mqStr(tp), Uint8Array.of(0))); } catch { res(); }
+    });
+  }
+  publish(tp, msg) { if (!this.connected) return false; try { this.ws.send(mqPacket(0x30, mqStr(tp), te.encode(msg))); return true; } catch { return false; } }
+  close() { clearInterval(this.ping); try { if (this.connected) this.ws.send(Uint8Array.of(0xE0, 0)); } catch {} try { this.ws?.close(); } catch {} this.connected = false; }
+}
+const topicFor = (code, sub) => `kroegquiz/v1/${code}/${sub}`;
+const topic = sub => topicFor(live.code, sub);
+
+/* ---------------- HOST ---------------- */
+let hostNet = 'uit', hostGen = 0, hostClients = [];
+const conns = new Map(), seen = new Map(), sentImgs = new Map();   // conns: speler → server waarlangs hij praat
+const isOnline = pid => conns.has(pid) && Date.now() - (seen.get(pid) || 0) < 16000;
+function hostClose() {
+  hostGen++; for (const c of hostClients) c.close(); hostClients = []; conns.clear(); hostNet = 'uit';
+}
+function updHostNet() {
+  const n = hostClients.filter(c => c.connected).length;
+  const v = n ? 'online' : 'verbinden';
+  if (v !== hostNet) { hostNet = v; hostRender(); }
+}
+function hostConnect() {
+  if (!live) return;
+  hostClose(); const gen = hostGen;
+  hostNet = 'verbinden'; hostRender();
+  BROKERS.forEach(url => hostLink(url, gen, 0));
+}
+function hostLink(url, gen, tries) {
+  if (gen !== hostGen || !live) return;
+  const c = new MiniMqtt(url);
+  c.on('message', (tp, payload) => { if (gen !== hostGen) return; let m; try { m = JSON.parse(payload); } catch { return; } hostMsg(m, c); });
+  c.on('close', () => {
+    if (gen !== hostGen) return;
+    hostClients = hostClients.filter(x => x !== c); updHostNet();
+    setTimeout(() => hostLink(url, gen, 0), 2000);
+  });
+  c.connect(8000).then(async () => {
+    if (gen !== hostGen || !live) return c.close();
+    await c.subscribe(topic('host'));
+    hostClients.push(c); updHostNet();
+  }).catch(() => { c.close(); updHostNet(); setTimeout(() => hostLink(url, gen, tries + 1), Math.min(30000, 3000 * (tries + 1))); });
+}
+function hostMsg(m, c) {
+  if (!m || typeof m !== 'object' || !m.from) return;
+  const pid = String(m.from).slice(0, 40);
+  if (m.t === 'hello') return hostJoin(m, c);
+  if (!conns.has(pid)) { if (live.players.some(p => p.pid === pid)) { const pl = live.players.find(p => p.pid === pid); hostJoin({pid, name: pl.name}, c); } return; }
+  conns.set(pid, c); seen.set(pid, Date.now());
+  if (m.t === 'ping') sendTo(pid, {t: 'pong'});
+  else if (m.t === 'ans') hostAnswer(pid, m);
+}
+function hostJoin(m, c) {
+  if (!live) return null;
+  const name = String(m.name || '').trim().slice(0, 18) || 'Speler';
+  const pidIn = String(m.pid || m.from || '').slice(0, 40);
+  const reply = msg => c.publish(topic('p/' + pidIn), JSON.stringify(msg));
+  let pl = live.players.find(p => p.pid === pidIn) || live.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (pl && pl.pid !== pidIn && isOnline(pl.pid)) { reply({t: 'err', msg: `De naam "${name}" is al bezet. Kies een andere.`}); return null; }
+  if (!pl) {
+    if (live.players.length >= 30) { reply({t: 'err', msg: 'De quiz zit vol.'}); return null; }
+    pl = {pid: pidIn, name}; live.players.push(pl);
+    if (live.started) toast(`👋 ${name} doet mee!`);
+  } else if (pl.pid !== pidIn) {   // zelfde naam, ander toestel: neemt plek over
+    const old = pl.pid; pl.pid = pidIn; conns.delete(old);
+    for (const T of Object.values(live.teams)) for (const t of T) t.members = t.members.map(x => x === old ? pidIn : x);
+    for (const a of Object.values(live.answers)) if (a[old]) { a[pidIn] = a[old]; delete a[old]; }
+    if (live.manual[old]) { live.manual[pidIn] = live.manual[old]; delete live.manual[old]; }
+  }
+  conns.set(pidIn, c); seen.set(pidIn, Date.now()); sentImgs.set(pidIn, new Set());
+  saveLive();
+  reply({t: 'welcome', pid: pidIn});
+  hostRender(); mpBroadcast();
+  return pidIn;
+}
+
+function hostAnswer(pid, m) {
+  if (!live?.open || m.item !== live.open) { sendTo(pid, {t: 'toast', msg: 'De antwoorden zijn al dicht.'}); return; }
+  const f = curFrame(), it = frameItem(f), r = frameRound(f);
+  const who = whoOf(r, pid); if (!who) return;
+  let v = m.v;
+  if (it.type === 'open') v = Array.from({length: it.n}, (_, i) => String((v || [])[i] ?? '').slice(0, 120));
+  else if (it.type === 'tap') v = {x: clamp(+v?.x || 0, 0, 1), y: clamp(+v?.y || 0, 0, 1)};
+  else if (it.type === 'order') v = Array.isArray(v) ? v.map(Number).slice(0, it.order.length) : [];
+  else if (it.type === 'estimate') v = String(v).replace(',', '.').slice(0, 20);
+  else v = +v;
+  (live.answers[it.id] ||= {})[who] = {v, by: pid, at: Date.now() - live.openedAt};
+  saveLive(); hostRender(); mpBroadcast();
+  // iedereen heeft geantwoord? even melden
+  const T = teamsFor(r); const need = T ? T.filter(t => t.members.some(isOnline)).map(t => t.id) : live.players.filter(p => isOnline(p.pid)).map(p => p.pid);
+  if (need.length && need.every(w => live.answers[it.id][w])) toast('✓ Iedereen heeft geantwoord');
+}
+function sendTo(pid, msg) { const c = conns.get(pid); if (c?.connected) c.publish(topic('p/' + pid), JSON.stringify(msg)); }
+
+/* staat per speler */
+function stateFor(pid) {
+  const me = live.players.find(p => p.pid === pid);
+  const base = {code: live.code, started: live.started, name: me?.name, players: live.players.map(p => ({name: p.name, online: isOnline(p.pid), me: p.pid === pid}))};
+  if (!live.started) return {...base, k: 'lobby'};
+  const f = curFrame(), r = f.r !== undefined ? frameRound(f) : null, it = frameItem(f);
+  const st = {...base, k: f.k, round: r ? {name: r.name, mode: r.mode, drinks: r.drinks} : null};
+  if (r?.mode === 'team') {
+    const T = teamsFor(r), t = T.find(x => x.members.includes(pid));
+    if (t) st.team = {name: t.name, members: t.members.map(playerName)};
+  }
+  if (f.k === 'slide') {
+    st.title = it.title ? r.name : '';
+    if (scored(it) && f.s >= it.ask) {
+      const who = whoOf(r, pid), a = live.answers[it.id]?.[who];
+      st.q = {id: it.id, type: it.type, q: it.q, n: it.type === 'open' ? it.n : 1, options: it.type === 'mc' ? it.options : null,
+        order: it.type === 'order' ? (live.mix[it.id] || it.order.map((_, i) => i)).map(i => ({i, s: it.order[i]})) : null,
+        img: it.phoneImg || it.type === 'tap' ? pageById(it.pages[it.ask]).phone : null,
+        open: live.open === it.id, timerLeft: live.open === it.id && live.timerEnd ? Math.max(0, Math.round((live.timerEnd - Date.now()) / 1000)) : 0,
+        mine: a ? {v: a.v, by: a.by === pid ? 'jij' : playerName(a.by)} : null};
+    }
+  }
+  if (f.k === 'judge') {
+    const who = whoOf(r, pid), res = resultsFor(f).find(x => x.who === who), a = live.answers[it.id]?.[who];
+    st.res = {q: it.q, type: it.type, correct: correctText(it), f: res?.f || [], pts: res?.pts || 0, drinks: res?.drinks ?? (it.type === 'open' ? it.n : 1) * r.drinks,
+      mine: a ? (it.type === 'open' ? a.v : answerText(it, a.v)) : null, bonus: !!res?.bonus};
+  }
+  if (f.k === 'task') { const sel = live.task[it.id] || []; st.task = {me: sel.includes(pid), names: sel.map(playerName), drinks: Math.max(1, r.drinks)}; }
+  if (f.k === 'scores' || f.k === 'final') {
+    const T = totals(); st.board = T.map(x => ({name: x.name, pts: x.pts, drinks: x.drinks, me: x.pid === pid}));
+    if (f.k === 'final') { const th = [...T].sort((a, b) => b.drinks - a.drinks)[0]; st.thirsty = th?.drinks ? {name: th.name, drinks: th.drinks} : null; }
+  }
+  return st;
+}
+let bcastT = null;
+function mpBroadcast() {
+  if (!live || !conns.size) return;
+  clearTimeout(bcastT);
+  bcastT = setTimeout(async () => {
+    for (const pid of [...conns.keys()]) {
+      if (!conns.get(pid)?.connected) continue;
+      const st = stateFor(pid);
+      const key = st.q?.img;
+      if (key) {
+        const s = sentImgs.get(pid) || new Set(); sentImgs.set(pid, s);
+        if (!s.has(key)) { s.add(key); sendTo(pid, {t: 'img', key, data: await netImg(key)}); }
+      }
+      sendTo(pid, {t: 'state', s: st});
+    }
+  }, 40);
+}
+// kleinere versie van de dia voor over het netwerk (openbare servers accepteren geen hele grote berichten)
+const netImgs = new Map();
+async function netImg(key) {
+  if (netImgs.has(key)) return netImgs.get(key);
+  const url = await blobUrl(key); if (!url) return '';
+  const img = new Image(); img.src = url; await img.decode().catch(() => {});
+  const c = document.createElement('canvas'); c.width = Math.min(720, img.naturalWidth || 720); c.height = Math.round(c.width * (img.naturalHeight || 405) / (img.naturalWidth || 720));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  let q = 0.62, d = c.toDataURL('image/jpeg', q);
+  while (d.length > 150000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+  netImgs.set(key, d); return d;
+}
+let onlineSig = '';
+setInterval(() => {
+  if (!live) return;
+  const sig = live.players.map(p => isOnline(p.pid) ? 1 : 0).join('');
+  if (sig !== onlineSig) { onlineSig = sig; hostRender(); mpBroadcast(); }
+  if (live.open && live.timerEnd) mpBroadcast();
+}, 3000);
+let qrCache = {code: null, url: null, failed: false};
+async function drawQr() {
+  const el = $('#qr'); if (!el || !live) return;
+  if (qrCache.code === live.code && qrCache.url) { el.innerHTML = `<img src="${qrCache.url}" alt="QR-code">`; return; }
+  if (qrCache.failed) return;
+  try { await loadScript('qr', () => window.QRCode); } catch { qrCache.failed = true; return; }
+  const tmp = document.createElement('div');
+  try { new QRCode(tmp, {text: location.origin + location.pathname + '?room=' + live.code, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M}); } catch { return; }
+  const cv = tmp.querySelector('canvas'); const url = cv ? cv.toDataURL() : tmp.querySelector('img')?.src;
+  if (url) { qrCache = {code: live.code, url}; const e2 = $('#qr'); if (e2) e2.innerHTML = `<img src="${url}" alt="QR-code">`; }
+}
+
+/* ---------------- TELEFOON ---------------- */
+let guest = null, gs = null, gClient = null, gNet = 'uit', gErr = '', gStopped = false, gTimer = null, gLastPong = 0, gGen = 0, gBroker = 0;
+const gImgs = new Map();
+const gRender = () => { if (ui.screen === 'guest') render(); };
+function guestJoin(code, name, pidHint) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (code.length !== 4) return toast('De code heeft 4 letters.', true);
+  name = String(name || '').trim().slice(0, 18);
+  if (!name) return toast('Vul je naam in.', true);
+  const prev = load(K.guest, null);
+  guest = {code, name, pid: pidHint || prev?.pid || uid('p')};
+  save(K.guest, guest); save(K.gname, name);
+  gs = null; gErr = ''; gStopped = false;
+  ui.screen = 'guest'; render(); wakeLock(); guestConnect();
+}
+function guestStop() { gStopped = true; gGen++; clearTimeout(gTimer); try { gClient?.close(); } catch {} gClient = null; gNet = 'uit'; }
+function retryGuest(ms = 2500) { clearTimeout(gTimer); if (guest && !gStopped) gTimer = setTimeout(guestConnect, ms); }
+function toHost(c, msg) { return c.publish(topicFor(guest.code, 'host'), JSON.stringify({...msg, from: guest.pid})); }
+async function guestConnect() {
+  if (!guest || gStopped) return;
+  clearTimeout(gTimer);
+  const gen = ++gGen;
+  try { gClient?.close(); } catch {} gClient = null;
+  gNet = 'verbinden'; gRender();
+  let anyServer = false;
+  for (let k = 0; k < BROKERS.length; k++) {
+    const idx = (gBroker + k) % BROKERS.length;
+    const c = new MiniMqtt(BROKERS[idx]);
+    try { await c.connect(7000); } catch { c.close(); continue; }
+    if (gen !== gGen) return c.close();
+    anyServer = true;
+    let answered = false;
+    const got = new Promise(res => {
+      c.on('message', (tp, payload) => {
+        let m; try { m = JSON.parse(payload); } catch { return; }
+        if (gClient === c) return guestMsg(m);
+        if (gen !== gGen) return;
+        if (m.t === 'welcome' || m.t === 'err') { answered = true; gClient = c; guestMsg(m); res(true); }
+      });
+      setTimeout(() => res(false), 5000);
+    });
+    await c.subscribe(topicFor(guest.code, 'p/' + guest.pid));
+    toHost(c, {t: 'hello', pid: guest.pid, name: guest.name});
+    const again = setTimeout(() => { if (!answered) toHost(c, {t: 'hello', pid: guest.pid, name: guest.name}); }, 1800);
+    const ok = await got; clearTimeout(again);
+    if (gen !== gGen) return c.close();
+    if (ok) {
+      if (gStopped) return;
+      gBroker = idx; gNet = 'online'; gLastPong = Date.now();
+      c.on('close', () => { if (gClient !== c) return; gClient = null; gNet = 'offline'; gRender(); retryGuest(800); });
+      gRender(); return;
+    }
+    c.close();
+  }
+  if (gen !== gGen) return;
+  gNet = 'offline';
+  gErr = anyServer ? `Quiz ${guest.code} niet gevonden. Klopt de code, en staat de laptop op het scherm met de code?` : 'Geen verbinding met de quizserver. Check je internet (wifi of 4G).';
+  gRender(); retryGuest(3000);
+}
+function guestMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  gLastPong = Date.now();
+  if (m.t === 'welcome') { guest.pid = m.pid; save(K.guest, guest); gErr = ''; return; }
+  if (m.t === 'err') { gErr = m.msg; guestStop(); render(); return; }
+  if (m.t === 'closed') { gErr = 'De quiz is afgelopen of gestopt.'; guestStop(); del(K.guest); render(); return; }
+  if (m.t === 'pong') return;
+  if (m.t === 'toast') return toast(m.msg, true);
+  if (m.t === 'img') { gImgs.set(m.key, m.data); for (const el of $$('img[data-gimg]')) if (el.dataset.gimg === m.key) el.src = m.data; return; }
+  if (m.t === 'drink') { drinkPopup(m.n); return; }
+  if (m.t === 'state') {
+    const prev = gs; gs = m.s; gErr = '';
+    if (prev?.k !== gs.k || prev?.q?.id !== gs.q?.id) { window.scrollTo(0, 0); if (gs.k === 'final') confetti(100); }
+    if (gs.k === 'judge' && prev?.k !== 'judge' && gs.res?.drinks) navigator.vibrate?.(300);
+    gRender();
+  }
+}
+function drinkPopup(n) {
+  navigator.vibrate?.([200, 100, 200]);
+  modal(`<div class="center"><div class="bigemoji">🍺</div><div class="drink pulse">Drinken! ${n} slok${n > 1 ? 'ken' : ''}</div><p class="muted">Opdracht van de quizmaster.</p></div>`);
+}
+function sendAns(v) {
+  if (!gs?.q?.open) return toast('De antwoorden zijn dicht.', true);
+  if (gClient?.connected) toHost(gClient, {t: 'ans', item: gs.q.id, v});
+  else { toast('Even geen verbinding, opnieuw verbinden…', true); guestConnect(); }
+}
+setInterval(() => {
+  if (ui.screen !== 'guest' || !gClient?.connected) return;
+  toHost(gClient, {t: 'ping'});
+  if (Date.now() - gLastPong > 16000) { gNet = 'offline'; gRender(); guestConnect(); }
+}, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (['guest', 'play', 'lobby'].includes(ui.screen)) wakeLock();
+  if (ui.screen === 'guest' && guest && !gStopped && !gClient?.connected) guestConnect();
+});
+
+/* =========================================================
+   SPELEN — laptop (host)
+   ========================================================= */
+let live = null;   // spelstand: bewaard in localStorage zodat verversen niets kapot maakt
+let frames = [];
+const TEAM_NAMES = ['De Bierviltjes', 'Team Bitterbal', 'De Kroegtijgers', 'Pils & Pret', 'De Quizzerds', 'Team Tosti', 'De Borrelnootjes', 'Team Kaasblokje'];
+function saveLive() { if (live) save(K.live, live); }
+function buildFrames() {
+  const F = [];
+  quiz.rounds.forEach((r, ri) => {
+    const hasQ = r.items.some(scored), hasTask = r.items.some(it => it.type === 'task');
+    if (r.mode === 'team' && hasQ) F.push({k: 'teams', r: ri});
+    r.items.forEach((it, ii) => {
+      it.pages.forEach((_, s) => F.push({k: 'slide', r: ri, i: ii, s}));
+      if (scored(it)) F.push({k: 'judge', r: ri, i: ii});
+      if (it.type === 'task') F.push({k: 'task', r: ri, i: ii});
+    });
+    if (hasQ || hasTask) F.push({k: 'scores', r: ri});
+  });
+  F.push({k: 'final'});
+  return F;
+}
+const curFrame = () => frames[live.cursor] || frames[0];
+const frameRound = f => quiz.rounds[f.r];
+const frameItem = f => f.i !== undefined ? quiz.rounds[f.r].items[f.i] : null;
+const playerName = pid => live.players.find(p => p.pid === pid)?.name || '?';
+function newLive(q) {
+  return {quizId: q.id, code: newCode(), started: false, cursor: 0, players: [], teams: {}, answers: {}, judge: {}, judged: {}, present: {},
+    task: {}, manual: {}, closed: {}, open: null, openedAt: 0, timerEnd: 0, mix: {}};
+}
+
+/* ---------- teams ---------- */
+function makeTeams(rid, count) {
+  const ps = shuffle(live.players.map(p => p.pid));
+  count = clamp(count || Math.max(2, Math.round(ps.length / 2)), 2, Math.max(2, Math.min(8, ps.length)));
+  const names = shuffle(TEAM_NAMES).slice(0, count);
+  const T = names.map((n, i) => ({id: 't' + i, name: n, members: []}));
+  ps.forEach((pid, i) => T[i % count].members.push(pid));
+  live.teams[rid] = T;
+}
+function teamsFor(r) {
+  if (r.mode !== 'team') return null;
+  if (!live.teams[r.id]) makeTeams(r.id);
+  const T = live.teams[r.id];
+  for (const p of live.players) if (!T.some(t => t.members.includes(p.pid))) T.reduce((a, b) => a.members.length <= b.members.length ? a : b).members.push(p.pid);
+  return T;
+}
+function whoOf(r, pid) { const T = teamsFor(r); return T ? T.find(t => t.members.includes(pid))?.id : pid; }
+function whoName(r, who) { const T = teamsFor(r); return T ? T.find(t => t.id === who)?.name || '?' : playerName(who); }
+function membersOf(r, who) { const T = teamsFor(r); return T ? T.find(t => t.id === who)?.members || [] : [who]; }
+
+/* ---------- antwoordvenster ---------- */
+function isAskFrame(f) {
+  if (f?.k !== 'slide') return false;
+  const it = frameItem(f); if (!scored(it)) return false;
+  return f.s >= it.ask && (it.reveal === null || f.s < it.reveal);
+}
+function syncOpen() {
+  const f = curFrame(), it = frameItem(f);
+  const want = isAskFrame(f) && !live.closed[it.id] ? it.id : null;
+  if (live.open && live.open !== want) { live.closed[live.open] = true; live.open = null; live.timerEnd = 0; }
+  if (want && live.open !== want) {
+    live.open = want; live.openedAt = Date.now();
+    live.timerEnd = it.timer ? Date.now() + it.timer * 1000 : 0;
+    const r = frameRound(f);
+    live.present[it.id] = [...new Set([...(live.present[it.id] || []), ...live.players.map(p => whoOf(r, p.pid))])];
+    if (it.type === 'order' && !live.mix[it.id]) live.mix[it.id] = shuffle(it.order.map((_, i) => i));
+  }
+  if (f.k === 'judge') live.judged[frameItem(f).id] = true;
+}
+function closeAnswers() { if (live.open) { live.closed[live.open] = true; live.open = null; live.timerEnd = 0; saveLive(); hostRender(); mpBroadcast(); } }
+function reopenAnswers() {
+  const f = curFrame(), it = frameItem(f); if (!it) return;
+  delete live.closed[it.id]; live.open = null; syncOpen(); saveLive(); hostRender(); mpBroadcast();
+}
+setInterval(() => {
+  if (!live?.open || !live.timerEnd) return;
+  const left = Math.ceil((live.timerEnd - Date.now()) / 1000);
+  const el = $('#timer'); if (el) el.textContent = Math.max(0, left);
+  if (left <= 0) { closeAnswers(); toast('⏰ De tijd is om!'); }
+}, 250);
+
+/* ---------- nakijken ---------- */
+function autoFields(it, r, who, all) {
+  const a = live.answers[it.id]?.[who]; const v = a?.v;
+  const n = it.type === 'open' ? it.n : 1;
+  if (v === undefined || v === null || (Array.isArray(v) && !v.some(x => String(x ?? '').trim()))) return Array(n).fill(false);
+  switch (it.type) {
+    case 'open': return judgeFields(Array.from({length: n}, (_, i) => v[i] || ''), it.accept);
+    case 'mc': case 'tf': return [it.correct === null ? null : +v === +it.correct];
+    case 'tap': {
+      if (!it.hotspot) return [null];
+      const dx = v.x - it.hotspot.x, dy = (v.y - it.hotspot.y) * 9 / 16; return [Math.hypot(dx, dy) <= it.hotspot.r];
+    }
+    case 'order': return [Array.isArray(v) && v.length === it.order.length && v.every((x, i) => +x === i)];
+    case 'estimate': {
+      if (it.estimate === null || isNaN(+v)) return [it.estimate === null ? null : false];
+      const diffs = (all || []).map(w => Math.abs(+live.answers[it.id][w].v - it.estimate)).filter(d => !isNaN(d));
+      return [Math.abs(+v - it.estimate) === Math.min(...diffs)];
+    }
+  }
+  return [null];
+}
+function resultsFor(f) {
+  const it = frameItem(f), r = frameRound(f);
+  const ans = live.answers[it.id] || {};
+  const who = [...new Set([...(live.present[it.id] || []), ...Object.keys(ans)])].filter(w => r.mode === 'team' ? teamsFor(r).some(t => t.id === w) : live.players.some(p => p.pid === w));
+  const answered = Object.keys(ans);
+  const res = who.map(w => {
+    const auto = autoFields(it, r, w, answered);
+    const f2 = live.judge[it.id]?.[w] || auto;
+    const good = f2.filter(x => x === true).length;
+    return {who: w, f: f2, good, n: f2.length, at: ans[w]?.at || 0};
+  });
+  // snelheidsbonus: snelste volledig goede antwoord
+  let fastest = null;
+  if (r.speed) for (const x of res) if (x.good === x.n && x.at && (!fastest || x.at < fastest.at)) fastest = x;
+  for (const x of res) {
+    x.pts = x.good * r.points + (x === fastest ? 1 : 0);
+    x.bonus = x === fastest;
+    x.drinks = x.f.filter(z => z === false).length * r.drinks;   // ❓ (nog niet nagekeken) telt niet als fout
+  }
+  return res;
+}
+function totals() {
+  const T = Object.fromEntries(live.players.map(p => [p.pid, {pid: p.pid, name: p.name, pts: 0, drinks: live.manual[p.pid] || 0, good: 0}]));
+  frames.forEach(f => {
+    if (f.k === 'judge' && live.judged[frameItem(f).id]) {
+      const r = frameRound(f);
+      for (const x of resultsFor(f)) for (const pid of membersOf(r, x.who)) if (T[pid]) { T[pid].pts += x.pts; T[pid].drinks += x.drinks; T[pid].good += x.good; }
+    }
+    if (f.k === 'task') { const it = frameItem(f), r = frameRound(f); for (const pid of live.task[it.id] || []) if (T[pid]) T[pid].drinks += Math.max(1, r.drinks); }
+  });
+  return Object.values(T).sort((a, b) => b.pts - a.pts || b.good - a.good || a.name.localeCompare(b.name));
+}
+function correctText(it) {
+  switch (it.type) {
+    case 'open': return it.accept.length ? it.accept.map(a => a.split('|')[0].trim()).join(' · ') : 'Host kijkt na';
+    case 'mc': return it.correct === null ? '?' : `${'ABCDEF'[it.correct]}: ${it.options[it.correct]}`;
+    case 'tf': return it.correct === 0 ? 'Waar' : it.correct === 1 ? 'Niet waar' : '?';
+    case 'tap': return 'Zie het grote scherm';
+    case 'order': return it.order.join(' → ');
+    case 'estimate': return it.estimate ?? '?';
+  }
+  return '';
+}
+function answerText(it, v) {
+  if (v === undefined || v === null) return '—';
+  switch (it.type) {
+    case 'open': return null;
+    case 'mc': return `${'ABCDEF'[v]}: ${it.options[v] ?? ''}`;
+    case 'tf': return +v === 0 ? 'Waar' : 'Niet waar';
+    case 'tap': return '👆 aangetikt';
+    case 'order': return (v || []).map(i => it.order[i]).join(' → ');
+    case 'estimate': return String(v);
+  }
+  return String(v);
+}
+
+/* ---------- navigatie ---------- */
+function go(delta) {
+  if (!live?.started) return;
+  const nc = clamp(live.cursor + delta, 0, frames.length - 1);
+  if (nc === live.cursor) return;
+  live.cursor = nc; syncOpen(); saveLive();
+  hostRender(); syncMedia(); mpBroadcast();
+  const f = curFrame();
+  if (f.k === 'final') setTimeout(() => confetti(120), 300);
+}
+document.addEventListener('keydown', e => {
+  if (ui.screen !== 'play' || !live?.started) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
+  else if (e.key === 'f' || e.key === 'F') toggleFull();
+  else if (e.key === 'm' || e.key === 'M') mediaToggle();
+});
+function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+
+/* ---------- media op de laptop ---------- */
+const media = {cur: null, el: null, kind: null, show: true};
+function mediaLayer() {
+  let L = $('#mediaLayer');
+  if (!L) { L = document.createElement('div'); L.id = 'mediaLayer'; document.body.appendChild(L); }
+  return L;
+}
+function stopMedia() {
+  try { media.el?.pause?.(); } catch {}
+  mediaLayer().innerHTML = ''; mediaLayer().className = '';
+  media.cur = null; media.el = null; media.kind = null;
+}
+function ytId(u) { const m = u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
+function post(cmd) { const f = mediaLayer().querySelector('iframe'); if (f) f.contentWindow.postMessage(JSON.stringify(cmd), '*'); }
+async function startMedia(m) {
+  stopMedia(); media.cur = m; media.show = !m.hide;
+  const L = mediaLayer();
+  L.className = 'media-layer' + (m.hide ? ' hidden' : '');
+  if (m.kind === 'file' || m.kind === 'url') {
+    const src = m.kind === 'file' ? await blobUrl(m.blob) : m.url;
+    const isV = m.kind === 'file' ? /^video/.test(m.mime || '') : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(m.url);
+    const el = document.createElement(isV ? 'video' : 'audio');
+    el.src = src; el.playsInline = true; el.controls = isV; el.preload = 'auto';
+    el.addEventListener('loadedmetadata', () => { if (m.start) el.currentTime = m.start; }, {once: true});
+    el.addEventListener('play', () => hostRender()); el.addEventListener('pause', () => hostRender());
+    if (!isV) L.classList.add('hidden');
+    L.appendChild(el); media.el = el; media.kind = isV ? 'video' : 'audio';
+    el.play().catch(() => toast('Klik op ▶ om het geluid te starten.'));
+  } else if (m.kind === 'youtube') {
+    const id = ytId(m.url); if (!id) return toast('Ongeldige YouTube-link.', true);
+    L.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&start=${m.start || 0}&enablejsapi=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen"></iframe>`;
+    media.kind = 'youtube';
+  } else if (m.kind === 'soundcloud') {
+    L.innerHTML = `<iframe src="https://w.soundcloud.com/player/?url=${encodeURIComponent(m.url)}&auto_play=true&visual=true&show_comments=false" allow="autoplay"></iframe>`;
+    media.kind = 'soundcloud';
+  } else if (m.kind === 'spotify') {
+    const sm = m.url.match(/(track|episode|playlist|album)[/:]([A-Za-z0-9]+)/);
+    if (!sm) return toast('Ongeldige Spotify-link.', true);
+    L.classList.remove('hidden'); L.classList.add('spotify');
+    L.innerHTML = `<iframe src="https://open.spotify.com/embed/${sm[1]}/${sm[2]}?utm_source=kroegquiz" allow="autoplay; clipboard-write; encrypted-media"></iframe>`;
+    media.kind = 'spotify';
+    toast('Spotify: klik in de speler op ▶ (zonder Spotify-login in deze browser hoor je 30 sec).');
+  }
+  hostRender();
+}
+function mediaFor(f) { if (f?.k !== 'slide') return []; return frameItem(f).media.filter(m => m.step === f.s); }
+function syncMedia() {
+  const list = mediaFor(curFrame());
+  if (!list.length) { if (media.cur) stopMedia(); return; }
+  if (!media.cur || !list.some(m => m.id === media.cur.id)) startMedia(list[0]);
+}
+function mediaPlaying() { return media.el ? !media.el.paused : !!media.cur; }
+function mediaToggle() {
+  if (!media.cur) { const l = mediaFor(curFrame()); if (l.length) startMedia(l[0]); return; }
+  if (media.el) { media.el.paused ? media.el.play() : media.el.pause(); return; }
+  if (media.kind === 'youtube') { media._p = !media._p; post({event: 'command', func: media._p ? 'pauseVideo' : 'playVideo', args: []}); }
+  if (media.kind === 'soundcloud') { media._p = !media._p; post({method: media._p ? 'pause' : 'play'}); }
+  hostRender();
+}
+function mediaRestart() {
+  const m = media.cur; if (!m) return;
+  if (media.el) { media.el.currentTime = m.start || 0; media.el.play(); }
+  else if (media.kind === 'youtube') { post({event: 'command', func: 'seekTo', args: [m.start || 0, true]}); post({event: 'command', func: 'playVideo', args: []}); media._p = false; }
+  else if (media.kind === 'soundcloud') { post({method: 'seekTo', value: (m.start || 0) * 1000}); post({method: 'play'}); media._p = false; }
+  else startMedia(m);
+}
+function mediaShowToggle() { const L = mediaLayer(); L.classList.toggle('hidden'); hostRender(); }
+
+/* ---------- weergave ---------- */
+function hostRender() { if (ui.screen === 'play' || ui.screen === 'lobby') render(); }
+function stageHtml(f) {
+  const it = frameItem(f), r = frameRound(f), p = pageById(it.pages[f.s]);
+  const app = stageStyle(r) === 'app' && p.fg;
+  return `<div class="stage ${app ? 'app' + (p.tone === 'light' ? ' light' : '') : ''}">
+    ${app ? `<img class="fg" data-blob="${p.fg}" alt="">` : `<img data-blob="${p.full}" alt="">`}
+  </div>`;
+}
+function answeredBar(f) {
+  const it = frameItem(f), r = frameRound(f), ans = live.answers[it.id] || {};
+  const T = teamsFor(r);
+  const list = T ? T.map(t => ({id: t.id, name: t.name})) : live.players.map(p => ({id: p.pid, name: p.name}));
+  return `<div class="answered">${list.map(x => `<span class="pa ${ans[x.id] ? 'yes' : ''}">${ans[x.id] ? '✓ ' : ''}${esc(x.name)}</span>`).join('')}</div>`;
+}
+function viewPlay() {
+  const f = curFrame(), r = f.r !== undefined ? frameRound(f) : null, it = frameItem(f);
+  const online = live.players.filter(p => isOnline(p.pid)).length;
+  const top = `<div class="play-top">
+    <span class="coaster sm">🍺</span><b class="grow" style="font-family:var(--head);font-size:20px">${esc(quiz.name)}${r ? ` <span class="pill sun">${esc(r.name)}</span>` : ''}${r?.mode === 'team' ? ' <span class="pill grape">👯 teams</span>' : ''}</b>
+    ${live.open && live.timerEnd ? `<span class="timer" id="timer">${Math.max(0, Math.ceil((live.timerEnd - Date.now()) / 1000))}</span>` : ''}
+    <span class="pill">📲 ${esc(location.host + location.pathname.replace(/index\.html$/, ''))} · code</span><span class="rc">${live.code}</span>
+    <span class="pill ${online ? 'mint' : ''}">${online}/${live.players.length} online</span>
+    <button class="btn sm" data-a="players">👥</button><button class="btn sm sun" data-a="giveslok">🍺 Slok</button>
+    <button class="btn sm" data-a="full" title="Volledig scherm (F)">⛶</button><button class="btn sm" data-a="stopplay">✕</button>
+  </div>`;
+  let main = '';
+  if (f.k === 'slide') main = stageHtml(f);
+  else if (f.k === 'judge') main = viewJudge(f);
+  else if (f.k === 'task') main = viewTask(f);
+  else if (f.k === 'teams') main = viewTeams(f);
+  else if (f.k === 'scores') main = viewScores(`Tussenstand na ${esc(r.name)}`);
+  else if (f.k === 'final') main = viewFinal();
+  let status = '';
+  if (f.k === 'slide' && scored(it)) {
+    if (live.open) status = `<span class="pill mint">✏️ Antwoorden open</span>${answeredBar(f)}<button class="btn sm" data-a="closeans">🔒 Sluiten</button>`;
+    else if (live.closed[it.id]) status = `<span class="pill">🔒 Antwoorden dicht</span>${f.s >= it.ask && (it.reveal === null || f.s < it.reveal) ? '<button class="btn sm" data-a="reopen">🔓 Heropenen</button>' : ''}`;
+    else status = `<span class="pill">Antwoorden gaan zo open</span>`;
+  }
+  const ml = mediaFor(f);
+  const mbar = media.cur || ml.length ? `<div class="media-bar"><b>${media.kind === 'video' || media.kind === 'youtube' ? '🎬' : '🎵'}</b>
+    <button class="btn xs" data-a="mtoggle">${mediaPlaying() && !media._p ? '⏸' : '▶'}</button><button class="btn xs" data-a="mrestart">⏮</button>
+    ${media.kind && media.kind !== 'audio' ? `<button class="btn xs" data-a="mshow">${mediaLayer().classList.contains('hidden') ? '👁 beeld' : '🙈 verberg'}</button>` : ''}
+    ${ml.length > 1 ? ml.map((m, i) => `<button class="btn xs" data-a="mpick" data-m="${m.id}">${i + 1}</button>`).join('') : ''}</div>` : '';
+  const pos = `${live.cursor + 1}/${frames.length}`;
+  return `<div class="play-wrap">${top}<div class="play-main">${main}</div>
+    <div class="play-bottom"><button class="btn" data-a="prev">‹ Vorige</button>${mbar}<div class="row wrap grow">${status}</div>
+      <span class="muted small">${pos}</span><button class="btn red" data-a="next">Volgende ›</button></div></div>`;
+}
+function viewJudge(f) {
+  const it = frameItem(f), r = frameRound(f), res = resultsFor(f), ans = live.answers[it.id] || {};
+  const drinkers = [];
+  for (const x of res) if (x.drinks) drinkers.push(`${esc(whoName(r, x.who))}${x.drinks > 1 ? ` (${x.drinks})` : ''}`);
+  return `<div class="panel-big">
+    <div class="row wrap"><div class="grow"><div class="muted">Nakijken</div><div class="bigtitle" style="font-size:clamp(26px,3vw,40px)">${esc(it.q || 'Vraag')}</div></div>
+      <div class="card flat" style="margin:0;background:#d9f7ea"><div class="muted small">Goed antwoord</div><b style="font-size:22px">${esc(correctText(it))}</b></div></div>
+    ${it.type === 'tap' ? tapOverview(it, r) : ''}
+    <p class="muted small">Tik op een antwoord (of vakje) om goed/fout om te zetten.</p>
+    <div class="ansgrid">${res.map(x => {
+      const v = ans[x.who]?.v;
+      const state = x.f.some(z => z === null) ? 'unk' : x.good === x.n ? 'good' : 'bad';
+      const fields = it.type === 'open' ? x.f.map((z, k) => `<span class="fld ${z === true ? 'good' : z === false ? 'bad' : 'unk'}" data-a="jtog" data-i="${it.id}" data-w="${x.who}" data-k="${k}">${esc((v?.[k] ?? '').toString().trim() || '—')}</span>`).join('')
+        : `<div class="val">${esc(answerText(it, v))}</div>`;
+      return `<div class="ans ${state}" ${it.type !== 'open' ? `data-a="jtog" data-i="${it.id}" data-w="${x.who}" data-k="0"` : ''}>
+        <div class="who">${state === 'good' ? '✅' : state === 'bad' ? '❌' : '❓'} ${esc(whoName(r, x.who))}${x.bonus ? ' <span class="pill sun">⚡ +1</span>' : ''}</div>
+        ${r.mode === 'team' && ans[x.who]?.by ? `<div class="muted tiny">door ${esc(playerName(ans[x.who].by))}</div>` : ''}
+        <div>${fields}</div>
+        <div class="muted small" style="margin-top:6px">⭐ ${x.pts} · 🍺 ${x.drinks}</div></div>`;
+    }).join('') || '<p class="muted">Niemand heeft geantwoord.</p>'}</div>
+    <div class="drinkers">${drinkers.length ? `🍺 Drinken: ${drinkers.join(', ')}` : '🎉 Niemand hoeft te drinken!'}</div>
+  </div>`;
+}
+function tapOverview(it, r) {
+  const ans = live.answers[it.id] || {}, p = pageById(it.pages[it.ask]);
+  return `<div class="tapwrap" style="max-width:640px;margin:10px auto"><img data-blob="${p.phone}">
+    ${it.hotspot ? `<div style="position:absolute;left:${it.hotspot.x * 100}%;top:${it.hotspot.y * 100}%;width:${it.hotspot.r * 200}%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--good);background:rgba(31,179,122,.25)"></div>` : ''}
+    ${Object.entries(ans).map(([w, a], i) => `<div class="tapmark small" style="left:${a.v.x * 100}%;top:${a.v.y * 100}%;background:${COLORS[i % COLORS.length]}" title="${esc(whoName(r, w))}"></div><div style="position:absolute;left:${a.v.x * 100}%;top:${a.v.y * 100}%;transform:translate(10px,-50%);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;font-weight:800;font-size:12px">${esc(whoName(r, w))}</div>`).join('')}
+  </div>`;
+}
+function viewTask(f) {
+  const it = frameItem(f), sel = live.task[it.id] || [], r = frameRound(f);
+  return `<div class="panel-big center"><div class="bigemoji">🍺</div><div class="bigtitle">Wie moet er drinken?</div>
+    <p class="muted">Tik de namen aan. Ze krijgen ${Math.max(1, r.drinks)} slok${r.drinks > 1 ? 'ken' : ''}.</p>
+    <div>${live.players.map(p => `<span class="chip" style="font-size:22px;${sel.includes(p.pid) ? 'background:var(--sun)' : ''}" data-a="tasktog" data-i="${it.id}" data-p="${p.pid}">${sel.includes(p.pid) ? '🍺 ' : ''}${esc(p.name)}</span>`).join('')}</div></div>`;
+}
+function viewTeams(f) {
+  const r = frameRound(f), T = teamsFor(r);
+  return `<div class="panel-big"><div class="row wrap"><div class="grow"><div class="muted">${esc(r.name)}</div><div class="bigtitle">👯 Teamronde!</div></div>
+    <button class="btn sun" data-a="tshuffle" data-r="${r.id}">🔀 Husselen</button>
+    <div class="seg"><button data-a="tcount" data-r="${r.id}" data-d="-1">−</button><button class="on">${T.length} teams</button><button data-a="tcount" data-r="${r.id}" data-d="1">+</button></div></div>
+    <p class="muted small">Tik op een naam om iemand naar het volgende team te verplaatsen. Iedereen ziet zijn team op de telefoon; één antwoord per team telt.</p>
+    <div class="team-grid">${T.map((t, i) => `<div class="team" style="background:${['#fff3c4', '#d9f7ea', '#ffe1dc', '#e6dcff', '#dbeaff', '#ffe0f0', '#fff', '#eee'][i]}"><h3>${esc(t.name)}</h3>
+      ${t.members.map(pid => `<span class="chip" data-a="tmove" data-r="${r.id}" data-p="${pid}">${esc(playerName(pid))}</span>`).join('') || '<span class="muted">leeg</span>'}</div>`).join('')}</div></div>`;
+}
+function viewScores(title) {
+  const T = totals();
+  return `<div class="panel-big"><div class="bigtitle">🏆 ${title}</div>
+    <table class="board">${T.map((x, i) => `<tr class="${i === 0 ? 'top1' : ''}"><td>${i + 1}</td><td>${esc(x.name)}</td><td style="text-align:right">⭐ ${x.pts}</td><td style="text-align:right;width:120px">🍺 ${x.drinks}</td></tr>`).join('')}</table></div>`;
+}
+function viewFinal() {
+  const T = totals(), thirsty = [...T].sort((a, b) => b.drinks - a.drinks)[0];
+  const pod = [T[1], T[0], T[2]];
+  const h = [150, 210, 110], c = ['#e6dcff', 'var(--sun)', '#ffe1dc'], m = ['🥈', '🥇', '🥉'];
+  return `<div class="panel-big center"><div class="bigtitle">🎉 Eindstand</div>
+    <div class="podium">${pod.map((x, i) => x ? `<div class="pl"><div style="font-size:26px;margin-bottom:6px">${esc(x.name)}</div><div class="blk" style="height:${h[i]}px;background:${c[i]}">${m[i]}</div><div class="muted">⭐ ${x.pts}</div></div>` : '').join('')}</div>
+    ${thirsty && thirsty.drinks ? `<div class="drink" style="max-width:640px;margin:16px auto">🍺 Dorstigste speler: <b>${esc(thirsty.name)}</b> met ${thirsty.drinks} slok${thirsty.drinks > 1 ? 'ken' : ''}!</div>` : ''}
+    <table class="board" style="max-width:760px;margin:0 auto">${T.map((x, i) => `<tr class="${i === 0 ? 'top1' : ''}"><td>${i + 1}</td><td style="text-align:left">${esc(x.name)}</td><td style="text-align:right">⭐ ${x.pts}</td><td style="text-align:right;width:120px">🍺 ${x.drinks}</td></tr>`).join('')}</table>
+  </div>`;
+}
+function viewLobby() {
+  const ps = live.players;
+  return `<div class="topbar"><button class="btn sm" data-a="stopplay">‹ Terug</button><h2>${esc(quiz.name)}</h2>
+    <span class="pill">${hostNet === 'online' ? `<span class="dot on"></span> Online via ${hostClients.filter(c => c.connected).length} server${hostClients.filter(c => c.connected).length === 1 ? '' : 's'}` : hostNet === 'verbinden' ? '<span class="spin"></span> Verbinden met de quizserver…' : esc(hostNet)}</span></div>
+  <div class="row wrap" style="align-items:stretch;gap:16px">
+    <div class="card center grow" style="min-width:300px">
+      <h3>Pak je telefoon en ga naar</h3>
+      <div class="pill" style="font-size:16px;margin:4px 0 10px">${esc(location.host + location.pathname.replace(/index\.html$/, ''))}</div>
+      <p class="muted" style="margin:0">tik op <b>Meedoen</b> en vul in:</p>
+      <div class="roomcode" style="margin:14px 0">${live.code}</div>
+      <div id="qr"></div>
+    </div>
+    <div class="card grow" style="min-width:300px">
+      <h3>Spelers (${ps.length})</h3>
+      ${ps.length ? ps.map((p, i) => `<div class="row" style="padding:6px 0;border-bottom:2px dashed #e5dccb"><span class="dot ${isOnline(p.pid) ? 'on' : ''}"></span><b class="grow" style="font-size:18px">${esc(p.name)}</b><button class="btn xs" data-a="kick" data-i="${i}">✕</button></div>`).join('')
+        : '<p class="muted">Nog niemand… Spelers kunnen ook tijdens de quiz nog instappen.</p>'}
+      <button class="btn red big block" data-a="startquiz" style="margin-top:16px">▶ Start de quiz</button>
+      <p class="muted small" style="margin-top:10px">Tijdens het spelen: <b>→ / spatie</b> volgende, <b>←</b> vorige, <b>F</b> volledig scherm, <b>M</b> muziek pauzeren. Een presentatie-clicker werkt ook.</p>
+    </div>
+  </div>`;
+}
+
+const playActions = {
+  async host(d) {
+    await openQuiz(d.id || quiz?.id, 'lobby');
+    const prev = load(K.live, null);
+    live = prev && prev.quizId === quiz.id ? prev : newLive(quiz);
+    frames = buildFrames(); live.cursor = clamp(live.cursor, 0, frames.length - 1);
+    saveLive(); ui.screen = live.started ? 'play' : 'lobby'; render();
+    hostConnect(); wakeLock();
+    if (live.started) { syncOpen(); syncMedia(); }
+  },
+  startquiz() { live.started = true; live.cursor = 0; syncOpen(); saveLive(); ui.screen = 'play'; render(); syncMedia(); mpBroadcast(); toggleFull(); },
+  stopplay() {
+    if (ui.screen === 'play' && !confirmStop()) return;
+    stopMedia(); hostClose(); ui.screen = 'home'; render();
+  },
+  next() { go(1); }, prev() { go(-1); }, full: toggleFull,
+  closeans: closeAnswers, reopen: reopenAnswers,
+  mtoggle: mediaToggle, mrestart: mediaRestart, mshow: mediaShowToggle,
+  mpick(d) { const m = mediaFor(curFrame()).find(x => x.id === d.m); if (m) startMedia(m); },
+  jtog(d) {
+    const f = curFrame(), it = frameItem(f), x = resultsFor(f).find(y => y.who === d.w); if (!x) return;
+    const arr = x.f.slice(); const k = +d.k; arr[k] = arr[k] === true ? false : true;
+    (live.judge[it.id] ||= {})[d.w] = arr; saveLive(); hostRender(); mpBroadcast();
+  },
+  tasktog(d) { const s = new Set(live.task[d.i] || []); s.has(d.p) ? s.delete(d.p) : s.add(d.p); live.task[d.i] = [...s]; saveLive(); hostRender(); mpBroadcast(); },
+  tshuffle(d) { makeTeams(d.r, live.teams[d.r]?.length); saveLive(); hostRender(); mpBroadcast(); },
+  tcount(d) { makeTeams(d.r, (live.teams[d.r]?.length || 2) + +d.d); saveLive(); hostRender(); mpBroadcast(); },
+  tmove(d) {
+    const T = live.teams[d.r]; const i = T.findIndex(t => t.members.includes(d.p)); if (i < 0) return;
+    T[i].members = T[i].members.filter(x => x !== d.p); T[(i + 1) % T.length].members.push(d.p);
+    saveLive(); hostRender(); mpBroadcast();
+  },
+  giveslok() {
+    modal(`<h2>🍺 Slok uitdelen</h2><p class="muted">Tik op wie er (extra) moet drinken. Hun telefoon laat het meteen zien.</p>
+      <div>${live.players.map(p => `<span class="chip" style="font-size:20px" data-a="slok" data-p="${p.pid}">${esc(p.name)} ${live.manual[p.pid] ? `· ${live.manual[p.pid]}` : ''}</span>`).join('') || '<p class="muted">Nog geen spelers.</p>'}</div>`);
+  },
+  slok(d) { live.manual[d.p] = (live.manual[d.p] || 0) + 1; saveLive(); sendTo(d.p, {t: 'drink', n: 1}); toast(`🍺 ${playerName(d.p)} moet drinken!`); playActions.giveslok(); mpBroadcast(); },
+  players() {
+    modal(`<h2>👥 Spelers</h2><p class="muted small">Code <b>${live.code}</b> · nieuwe spelers kunnen altijd instappen.</p>
+      ${live.players.map((p, i) => `<div class="row" style="padding:6px 0"><span class="dot ${isOnline(p.pid) ? 'on' : ''}"></span><b class="grow">${esc(p.name)}</b><button class="btn xs" data-a="kick" data-i="${i}">Verwijder</button></div>`).join('') || '<p class="muted">Nog niemand.</p>'}`);
+  },
+  kick(d) {
+    const p = live.players[+d.i]; if (!p) return;
+    sendTo(p.pid, {t: 'err', msg: 'De quizmaster heeft je uit de quiz gehaald.'});
+    conns.delete(p.pid); live.players.splice(+d.i, 1); saveLive(); closeModal(); hostRender(); mpBroadcast();
+  },
+};
+function confirmStop() {
+  modal(`<h2>Quiz stoppen?</h2><p>De stand blijft bewaard: als je deze quiz opnieuw start, ga je verder waar je was.</p>
+    <div class="row"><button class="btn grow" data-a="close">Nee, doorgaan</button><button class="btn red grow" data-a="stopreal">Stoppen</button></div>
+    <button class="btn ghost block" data-a="resetlive">Stand wissen en opnieuw beginnen</button>`, {noClose: true});
+  return false;
+}
+Object.assign(playActions, {
+  stopreal() { closeModal(); stopMedia(); hostClose(); ui.screen = 'home'; render(); },
+  resetlive() { closeModal(); stopMedia(); for (const pid of conns.keys()) sendTo(pid, {t: 'closed'}); hostClose(); del(K.live); live = null; ui.screen = 'home'; render(); toast('Stand gewist.'); },
+});
+
+/* =========================================================
+   TELEFOON — meedoen en antwoorden
+   ========================================================= */
+ui.draft = {};
+function viewJoin() {
+  const g = load(K.guest, null);
+  return `<div class="topbar"><button class="btn sm" data-a="home">‹ Terug</button><h2></h2></div>
+    <div class="logo"><span class="coaster">🍺</span><div><div class="wordmark">Kroeg<span>quiz</span></div><div class="tag">doe mee vanaf je telefoon</div></div></div>
+    <div class="card stack">
+      <label class="lbl" for="gcode">Code (staat op het grote scherm)</label>
+      <input type="text" id="gcode" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"
+        style="font-family:var(--head);font-size:40px;letter-spacing:.3em;text-align:center;text-transform:uppercase" value="${esc(ui.joinCode || g?.code || '')}">
+      <label class="lbl" for="gname">Jouw naam</label>
+      <input type="text" id="gname" maxlength="18" placeholder="bijv. Lisa" autocomplete="nickname" value="${esc(load(K.gname, '') || '')}">
+      <button class="btn red big block" data-a="gjoin">Meedoen 🍻</button>
+    </div>`;
+}
+function gTop() {
+  const net = gNet === 'online' ? '<span class="dot on"></span> Verbonden' : gNet === 'verbinden' ? '<span class="spin"></span> Verbinden…' : '<span class="dot"></span> Opnieuw verbinden…';
+  return `<div class="topbar"><span class="pill">${net} · <b>${esc(guest.code)}</b></span><span class="grow"></span>
+    <span class="pill sun">${esc(guest.name)}</span><button class="btn xs" data-a="gleave">Verlaten</button></div>`;
+}
+function viewGuest() {
+  const top = gTop();
+  if (gStopped && gErr) return `${top}<div class="waiting"><div class="bigemoji">😕</div><p><b>${esc(gErr)}</b></p>
+    <button class="btn red block" data-a="gretry">Opnieuw proberen</button><button class="btn block" data-a="join">Andere code of naam</button></div>`;
+  if (!gs) return `${top}<div class="waiting"><div class="bigemoji">🔌</div><p>Verbinden met quiz <b>${esc(guest.code)}</b>…</p>
+    ${gErr ? `<p class="err small">${esc(gErr)}</p>` : ''}<button class="btn" data-a="join">Andere code of naam</button></div>`;
+  const team = gs.team ? `<div class="card flat" style="background:#e6dcff;margin:8px 0;padding:10px 12px"><b>👯 ${esc(gs.team.name)}</b> <span class="muted small">· ${gs.team.members.map(esc).join(', ')}</span></div>` : '';
+  const round = gs.round ? `<span class="pill sun">${esc(gs.round.name)}</span>` : '';
+  switch (gs.k) {
+    case 'lobby': return `${top}<div class="waiting" style="min-height:40vh"><div class="bigemoji">🍻</div><h2>Je zit erin, ${esc(gs.name || guest.name)}!</h2>
+      <p class="muted">Wachten tot de quizmaster begint.</p></div>
+      <div class="card"><h3>Spelers (${gs.players.length})</h3>${gs.players.map(p => `<span class="chip" style="cursor:default;${p.me ? 'background:var(--sun)' : ''}"><span class="dot ${p.online ? 'on' : ''}" style="display:inline-block;margin-right:6px"></span>${esc(p.name)}</span>`).join('')}</div>`;
+    case 'teams': return `${top}<div class="waiting"><div class="bigemoji">👯</div><h2>Teamronde!</h2>
+      ${gs.team ? `<div class="drink" style="background:#e6dcff">${esc(gs.team.name)}</div><p>Met: <b>${gs.team.members.map(esc).join(', ')}</b></p><p class="muted small">Eén antwoord per team telt. Overleg!</p>` : '<p class="muted">Teams worden gemaakt…</p>'}</div>`;
+    case 'slide': return gs.q ? top + round + team + viewGuestQ(gs.q) : `${top}${round}${team}<div class="waiting"><div class="bigemoji">👀</div>
+      <h2>${gs.title ? esc(gs.title) : 'Kijk naar het scherm'}</h2><p class="muted">${gs.title ? 'Nieuwe ronde!' : 'Zo komt er weer een vraag.'}</p></div>`;
+    case 'judge': return top + round + team + viewGuestRes(gs.res);
+    case 'task': return `${top}${round}<div class="waiting"><div class="bigemoji">${gs.task.me ? '🍺' : '😇'}</div>
+      ${gs.task.me ? `<div class="drink pulse">Jij moet drinken! ${gs.task.drinks} slok${gs.task.drinks > 1 ? 'ken' : ''}</div>` : `<h2>Wie moet er drinken?</h2>`}
+      <p class="muted">${gs.task.names.length ? gs.task.names.map(esc).join(', ') : 'De quizmaster kiest…'}</p></div>`;
+    case 'scores': case 'final': {
+      const me = gs.board.findIndex(x => x.me);
+      return `${top}<div class="center" style="margin:10px 0"><div class="bigemoji">${gs.k === 'final' ? '🎉' : '🏆'}</div><h2>${gs.k === 'final' ? 'Eindstand' : 'Tussenstand'}</h2>
+        ${me >= 0 ? `<p>Jij staat op plek <b>${me + 1}</b> met ⭐ ${gs.board[me].pts} en 🍺 ${gs.board[me].drinks}</p>` : ''}</div>
+        ${gs.thirsty ? `<div class="drink">🍺 Dorstigste speler: ${esc(gs.thirsty.name)} (${gs.thirsty.drinks})</div>` : ''}
+        <table class="board">${gs.board.map((x, i) => `<tr class="${i === 0 ? 'top1' : ''}" ${x.me ? 'style="outline:3px solid var(--grape);border-radius:14px"' : ''}><td>${i + 1}</td><td style="font-size:17px">${esc(x.name)}</td><td style="text-align:right;font-size:17px">⭐${x.pts}</td><td style="text-align:right;font-size:17px">🍺${x.drinks}</td></tr>`).join('')}</table>`;
+    }
+  }
+  return top;
+}
+function viewGuestQ(q) {
+  const mine = q.mine?.v, d = ui.draft[q.id];
+  const img = q.img ? `<img class="phone-img" data-gimg="${esc(q.img)}" src="${gImgs.get(q.img) || ''}" alt="">` : '';
+  const timer = q.open && q.timerLeft ? `<span class="timer" id="gtimer" data-end="${Date.now() + q.timerLeft * 1000}" style="font-size:20px">${q.timerLeft}</span>` : '';
+  let body = '';
+  const dis = q.open ? '' : 'disabled';
+  if (q.type === 'open') {
+    const vals = d || mine || [];
+    body = Array.from({length: q.n}, (_, k) => `<input type="text" id="ga_${k}" class="ga" data-q="${q.id}" maxlength="120" placeholder="${q.n > 1 ? 'Antwoord ' + (k + 1) : 'Jouw antwoord'}" value="${esc(vals[k] || '')}" ${dis} enterkeyhint="send" style="margin:6px 0;font-size:18px">`).join('')
+      + `<button class="btn red big block" data-a="gsend" ${dis}>${mine ? 'Wijzig antwoord' : 'Verstuur'}</button>`;
+  } else if (q.type === 'mc' || q.type === 'tf') {
+    const opts = q.type === 'tf' ? ['👍 Waar', '👎 Niet waar'] : q.options.map((o, i) => `<b>${'ABCDEF'[i]}</b> · ${esc(o)}`);
+    body = opts.map((o, i) => `<button class="btn opt big ${+mine === i && mine !== undefined && mine !== null ? 'on' : ''}" data-a="gpick" data-v="${i}" ${dis}>${o}</button>`).join('');
+  } else if (q.type === 'tap') {
+    body = `<p class="muted small">Tik op de plek van je antwoord.</p><div class="tapwrap" data-a="gtap" style="cursor:crosshair"><img data-gimg="${esc(q.img)}" src="${gImgs.get(q.img) || ''}">
+      ${mine ? `<div class="tapmark" style="left:${mine.x * 100}%;top:${mine.y * 100}%"></div>` : ''}</div>`;
+  } else if (q.type === 'order') {
+    const ord = d || mine || q.order.map(o => o.i);
+    const label = i => q.order.find(o => o.i === i)?.s ?? '';
+    body = `<p class="muted small">Zet ze in de goede volgorde (bovenaan = eerste).</p>` + ord.map((i, k) => `<div class="ordrow"><span class="num">${k + 1}</span><span class="grow">${esc(label(i))}</span>
+      <button class="btn xs" data-a="gord" data-k="${k}" data-d="-1" ${k === 0 || !q.open ? 'disabled' : ''}>↑</button><button class="btn xs" data-a="gord" data-k="${k}" data-d="1" ${k === ord.length - 1 || !q.open ? 'disabled' : ''}>↓</button></div>`).join('')
+      + `<button class="btn red big block" data-a="gsendord" ${dis}>${mine ? 'Wijzig volgorde' : 'Verstuur volgorde'}</button>`;
+  } else if (q.type === 'estimate') {
+    body = `<input type="text" inputmode="decimal" id="ga_0" class="ga" data-q="${q.id}" placeholder="Jouw schatting" value="${esc(d?.[0] ?? mine ?? '')}" ${dis} style="font-size:26px;text-align:center;margin:6px 0">
+      <button class="btn red big block" data-a="gsend" ${dis}>${mine !== undefined && mine !== null ? 'Wijzig schatting' : 'Verstuur'}</button>`;
+  }
+  const status = !q.open ? `<div class="card flat center" style="margin-top:10px;background:#eee">🔒 ${q.mine ? 'Antwoorden zijn dicht. Je antwoord staat erin.' : 'Antwoorden zijn dicht.'}</div>`
+    : q.mine ? `<p class="ok center" style="margin-top:8px"><b>✓ Verstuurd${q.mine.by !== 'jij' ? ' door ' + esc(q.mine.by) : ''}</b> · je kunt nog wijzigen</p>` : '';
+  return `<div class="row" style="margin-top:8px"><span class="grow"></span>${timer}</div>
+    ${q.q ? `<div class="phone-q">${esc(q.q)}</div>` : ''}${q.type !== 'tap' ? img : ''}${body}${status}`;
+}
+function viewGuestRes(r) {
+  const n = r.f.length, good = r.f.filter(x => x === true).length;
+  const verdict = n && good === n ? '✅ Goed!' : good ? `🟡 ${good} van ${n} goed` : r.f.some(x => x === null) ? '❓ Wordt nagekeken…' : '❌ Helaas, fout';
+  const mine = r.type === 'open' ? (r.mine || []).map((v, k) => `<span class="fld ${r.f[k] === true ? 'good' : r.f[k] === false ? 'bad' : 'unk'}" style="cursor:default">${esc(String(v || '—'))}</span>`).join('') : `<b>${esc(r.mine ?? '—')}</b>`;
+  return `<div class="verdict">${verdict}</div>
+    <div class="card flat"><div class="muted small">${r.q ? esc(r.q) : 'Jouw antwoord'}</div><div style="margin-top:6px">${r.mine ? mine : '<i class="muted">Geen antwoord gegeven</i>'}</div>
+      <div class="muted small" style="margin-top:10px">Goed antwoord</div><b>${esc(r.correct)}</b></div>
+    ${r.drinks ? `<div class="drink pulse">🍺 Drink ${r.drinks} slok${r.drinks > 1 ? 'ken' : ''}!</div>` : `<div class="drink" style="background:#d9f7ea">🎉 Je hoeft niet te drinken</div>`}
+    <p class="center"><b>⭐ +${r.pts}</b>${r.bonus ? ' (incl. ⚡ snelheidsbonus)' : ''}</p>`;
+}
+const guestActions = {
+  join() { if (ui.screen === 'guest') guestStop(); ui.screen = 'join'; render(); setTimeout(() => { const c = $('#gcode'); if (c && !c.value) c.focus(); }, 50); },
+  gjoin() { guestJoin($('#gcode')?.value, $('#gname')?.value); },
+  grejoin() { const g = load(K.guest, null); if (g) guestJoin(g.code, g.name, g.pid); },
+  gretry() { gStopped = false; gErr = ''; render(); guestConnect(); },
+  gleave() { guestStop(); del(K.guest); guest = null; gs = null; ui.screen = 'home'; render(); },
+  gsend() {
+    const q = gs?.q; if (!q) return;
+    const vals = $$('.ga').map(i => i.value.trim());
+    if (!vals.some(Boolean)) return toast('Vul eerst een antwoord in.', true);
+    sendAns(q.type === 'estimate' ? vals[0] : vals); document.activeElement?.blur?.();
+  },
+  gpick(d) { sendAns(+d.v); },
+  gtap(d, el, e) { const img = el.querySelector('img'), b = img.getBoundingClientRect(); sendAns({x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1)}); },
+  gord(d) {
+    const q = gs.q; const ord = (ui.draft[q.id] || q.mine?.v || q.order.map(o => o.i)).slice();
+    const k = +d.k, j = k + +d.d; if (j < 0 || j >= ord.length) return;
+    [ord[k], ord[j]] = [ord[j], ord[k]]; ui.draft[q.id] = ord; render();
+  },
+  gsendord() { const q = gs.q; sendAns(ui.draft[q.id] || q.mine?.v || q.order.map(o => o.i)); },
+};
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.classList?.contains('ga')) return;
+  ui.draft[el.dataset.q] = $$('.ga').map(i => i.value);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('ga')) { e.preventDefault(); guestActions.gsend(); } });
+setInterval(() => { const t = $('#gtimer'); if (t) t.textContent = Math.max(0, Math.round((+t.dataset.end - Date.now()) / 1000)); }, 500);
+
+/* =========================================================
+   STARTSCHERM, ROUTERING, OPSTARTEN
+   ========================================================= */
+ui.quizzes = null;
+async function refreshQuizzes() {
+  try { ui.quizzes = (await DB.all('quizzes')).sort((a, b) => b.created - a.created); }
+  catch (e) { ui.quizzes = []; ui.dbErr = e.message; }
+  if (ui.screen === 'home') render();
+}
+function viewHome() {
+  const L = load(K.live, null), lq = L && ui.quizzes?.find(q => q.id === L.quizId);
+  const g = load(K.guest, null);
+  const list = ui.quizzes;
+  return `
+  <div class="logo"><span class="coaster">🍺</span><div><div class="wordmark">Kroeg<span>quiz</span></div><div class="tag">jouw pubquiz, iedereen op z'n telefoon</div></div></div>
+  <button class="btn sun big block" data-a="join" style="margin-top:16px">📲 Meedoen met een code</button>
+  ${g ? `<button class="btn block" data-a="grejoin" style="margin-top:10px">↩ Terug naar quiz ${esc(g.code)} als ${esc(g.name)}</button>` : ''}
+
+  <div class="card stack">
+    <h2>🎤 Quizmaster</h2>
+    ${lq && L.started ? `<button class="btn red block" data-a="host" data-id="${lq.id}">↩ "${esc(lq.name)}" hervatten (code ${L.code})</button>` : ''}
+    <div class="drop" data-a="pickpdf">
+      <div class="bigemoji">📄</div>
+      <b style="font-size:18px">Sleep je PDF hierheen</b><div class="muted small">of tik om er een te kiezen · exporteer je quiz in Canva of PowerPoint als PDF</div>
+      <input type="file" id="pdfin" accept="application/pdf,.pdf" hidden>
+    </div>
+    <button class="btn block" data-a="newquiz">✨ Nieuwe quiz maken in de app (zonder PDF)</button>
+    ${ui.dbErr ? `<div class="warn">Opslaan in deze browser lukt niet (${esc(ui.dbErr)}). Open de app via de internetlink, niet als bestand, en gebruik Chrome of Edge.</div>` : ''}
+    ${list === null ? '<p class="muted"><span class="spin"></span> Quizzen laden…</p>' : list.length ? `<h3 style="margin-top:6px">Mijn quizzen</h3>` + list.map(q => `
+      <div class="qitem card flat" style="margin:8px 0">
+        <img data-blob="${q.pages[0]?.thumb || ''}" alt="">
+        <div class="grow"><b style="font-size:17px">${esc(q.name)}</b>
+          <div class="muted small">${q.pages.length} dia's · ${q.rounds.length} rondes · ${new Date(q.created).toLocaleDateString('nl-NL')}</div>
+          <div class="row wrap" style="margin-top:8px"><button class="btn sm red" data-a="host" data-id="${q.id}">▶ Spelen</button>
+            <button class="btn sm" data-a="edit" data-id="${q.id}">✏️ Controleren</button><button class="btn xs" data-a="qdel" data-id="${q.id}">🗑</button></div></div>
+      </div>`).join('') : ''}
+  </div>
+  <div class="card stack">
+    <h3>Zo werkt het</h3>
+    <p class="small" style="margin:0"><b>1.</b> Laad je quiz als PDF op de laptop. De app herkent rondes, vragen en antwoorden.<br>
+    <b>2.</b> Loop de controlestap na: vraagtype, goed antwoord, muziek en filmpjes. Met <b>✨ Dia maken</b> voeg je zelf vragen toe.<br>
+    <b>3.</b> Start de quiz: de laptop toont de dia's, iedereen doet mee met de code op z'n telefoon. Fout = 🍺.</p>
+  </div>
+  <p class="muted tiny center">Kroegquiz · versie ${APP_VERSION}</p>`;
+}
+function viewImporting() {
+  const p = ui.imp || {i: 0, n: 1};
+  return `<div class="waiting"><div class="bigemoji">🧙‍♂️</div><h2>Quiz inladen…</h2>
+    <p class="muted">${p.n > 1 ? `Dia ${Math.min(p.i + 1, p.n)} van ${p.n}` : 'PDF openen'}${p.name ? ' · ' + esc(p.name) : ''}</p>
+    <div class="bar" style="width:min(420px,90%)"><i style="width:${Math.round(p.i / p.n * 100)}%"></i></div>
+    <p class="muted small">Je dia's worden omgezet en bewaard op deze laptop. Dit hoeft maar één keer.</p></div>`;
+}
+async function startImport(file) {
+  if (!file) return;
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return toast('Kies een PDF-bestand.', true);
+  ui.imp = {i: 0, n: 1, name: file.name}; ui.screen = 'importing'; render();
+  try {
+    const q = await importPdf(file, (i, n) => { ui.imp = {i, n, name: file.name}; const bar = $('.bar i'); if (bar) { bar.style.width = Math.round(i / n * 100) + '%'; $('.waiting p').textContent = `Dia ${Math.min(i + 1, n)} van ${n} · ${file.name}`; } });
+    await refreshQuizzes();
+    quiz = q; ui.screen = 'edit'; render(); window.scrollTo(0, 0);
+    const nq = q.rounds.reduce((a, r) => a + r.items.filter(scored).length, 0);
+    toast(`✓ ${q.pages.length} dia's ingeladen · ${q.rounds.length} rondes · ${nq} vragen herkend`);
+  } catch (e) {
+    console.error(e); ui.screen = 'home'; render();
+    modal(`<h2>Inladen mislukt</h2><p>${esc(e.message)}</p><p class="muted small">Tip: gebruik Chrome of Edge, en open de app via de internetlink.</p>`);
+  }
+}
+async function startAddImport(file) {
+  if (!file || !quiz) return;
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return toast('Kies een PDF-bestand.', true);
+  ui.imp = {i: 0, n: 1, name: file.name}; ui.screen = 'importing'; render();
+  try {
+    const rounds = await addPdfToQuiz(file, (i, n) => { const bar = $('.bar i'); if (bar) { bar.style.width = Math.round(i / n * 100) + '%'; $('.waiting p').textContent = `Dia ${Math.min(i + 1, n)} van ${n} · ${file.name}`; } });
+    ui.screen = 'edit'; render();
+    setTimeout(() => document.getElementById('r_' + rounds[0]?.id)?.scrollIntoView({block: 'start'}), 50);
+    toast(`✓ ${rounds.length} ronde${rounds.length === 1 ? '' : 's'} toegevoegd uit ${file.name}`);
+  } catch (e) {
+    console.error(e); ui.screen = 'edit'; render();
+    modal(`<h2>Toevoegen mislukt</h2><p>${esc(e.message)}</p>`);
+  }
+}
+async function deleteQuiz(id) {
+  const keys = await DB.keys('blobs');
+  for (const k of keys) if (String(k).startsWith(id + ':')) await DB.del('blobs', k);
+  await DB.del('quizzes', id);
+  const L = load(K.live, null); if (L?.quizId === id) del(K.live);
+  refreshQuizzes();
+}
+
+/* ---------- tekenen ---------- */
+function render() {
+  const s = ui.screen;
+  // focus en cursor bewaren (telefoon typt terwijl er updates binnenkomen)
+  const a = document.activeElement, fid = a?.id, sel = fid && a.selectionStart !== undefined ? [a.selectionStart, a.selectionEnd] : null;
+  const html = s === 'edit' && quiz ? viewEdit() : s === 'lobby' && live ? viewLobby() : s === 'play' && live ? viewPlay()
+    : s === 'join' ? viewJoin() : s === 'guest' && guest ? viewGuest() : s === 'importing' ? viewImporting() : viewHome();
+  document.body.classList.toggle('wide', ['edit', 'lobby'].includes(s));
+  document.body.classList.toggle('play', s === 'play');
+  const y = window.scrollY;
+  $('#app').innerHTML = html;
+  if (s === 'edit') window.scrollTo(0, y);
+  if (fid) { const n = document.getElementById(fid); if (n && n !== document.activeElement) { n.focus({preventScroll: true}); if (sel) try { n.setSelectionRange(...sel); } catch {} } }
+  hydrateBlobs();
+  if (s === 'lobby') drawQr();
+}
+
+/* ---------- acties ---------- */
+const mainActions = {
+  home() {
+    closeModal();
+    if (ui.screen === 'guest') guestStop();
+    ui.screen = 'home'; render(); refreshQuizzes(); window.scrollTo(0, 0);
+  },
+  close: closeModal,
+  pickpdf(d, el, e) { if (e.target.id !== 'pdfin') $('#pdfin').click(); },
+  edit(d) { openQuiz(d.id, 'edit'); },
+  qdel(d) {
+    const q = ui.quizzes.find(x => x.id === d.id);
+    modal(`<h2>Quiz verwijderen?</h2><p>"${esc(q?.name)}" en alle bijbehorende dia's en media worden van deze laptop verwijderd.</p>
+      <div class="row"><button class="btn grow" data-a="close">Nee</button><button class="btn red grow" data-a="qdelok" data-id="${d.id}">Verwijderen</button></div>`, {noClose: true});
+  },
+  async qdelok(d) { closeModal(); await deleteQuiz(d.id); toast('Verwijderd.'); },
+};
+const actions = {...mainActions, ...editActions, ...builderActions, ...playActions, ...guestActions};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = actions[el.dataset.a]; if (!a) return;
+  if (el.tagName === 'A') e.preventDefault();
+  a(el.dataset, el, e);
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'pdfin' && e.target.files[0]) startImport(e.target.files[0]);
+  if (e.target.id === 'addpdfin' && e.target.files[0]) startAddImport(e.target.files[0]);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'gcode' || e.target.id === 'gname')) guestActions.gjoin(); });
+window.addEventListener('beforeunload', e => { if (ui.screen === 'importing') { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- start ---------- */
+(() => {
+  const room = new URLSearchParams(location.search).get('room');
+  if (room) { ui.joinCode = room.toUpperCase(); ui.screen = 'join'; history.replaceState(null, '', location.pathname); }
+  render();
+  refreshQuizzes();
+})();
+
+</script>
+</body>
+</html>
